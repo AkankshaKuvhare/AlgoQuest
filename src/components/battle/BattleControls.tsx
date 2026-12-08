@@ -36,20 +36,17 @@ export const BattleControls: React.FC = () => {
     e.preventDefault();
     setValidationError(null);
 
-    const trimmedText = text.trim();
-    const trimmedPattern = pattern.trim();
-
-    if (!trimmedText) {
+    if (!text.trim()) {
       setValidationError('Please enter target text for the battle.');
       return;
     }
 
-    if (!trimmedPattern) {
+    if (!pattern.trim()) {
       setValidationError('Please enter a pattern to compete on.');
       return;
     }
 
-    await startBattle(trimmedText, trimmedPattern);
+    await startBattle(text, pattern);
   };
 
   const handleSelectPreset = (pText: string, pPattern: string) => {

@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { useBattleStore } from '../../store/battleStore';
 import { BattleAlgorithmKey } from '../../types';
 import { buildCumulativeMetrics } from '../../utils/telemetry';
+import { isBattleComplete } from './battleHelpers';
 import {
   Trophy,
   Crown,
@@ -19,6 +20,13 @@ interface AlgorithmRaceCardProps {
   badge: string;
   accentColor: string;
 }
+
+const ACCENT_TEXT_CLASSES: Record<string, string> = {
+  slate: 'text-slate-400',
+  indigo: 'text-indigo-400',
+  cyan: 'text-cyan-400',
+  amber: 'text-amber-400',
+};
 
 export const AlgorithmRaceCard: React.FC<AlgorithmRaceCardProps> = ({
   algoKey,
@@ -40,7 +48,15 @@ export const AlgorithmRaceCard: React.FC<AlgorithmRaceCardProps> = ({
   const result = algorithmResults[algoKey];
   const stepIdx = currentBattleStep[algoKey] ?? 0;
   const isCompleted = completedAlgorithms[algoKey] ?? false;
-  const isWinner = winner?.key === algoKey;
+  const raceComplete = isBattleComplete(algorithmResults, completedAlgorithms);
+  const isWinner = raceComplete && winner?.key === algoKey;
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space') {
+      e.preventDefault();
+      setSelectedBattleAlgorithm(algoKey);
+    }
+  };
 
   const cumulativeMetrics = useMemo(
     () => buildCumulativeMetrics(result?.steps ?? [], result?.algorithm),
@@ -110,6 +126,7 @@ export const AlgorithmRaceCard: React.FC<AlgorithmRaceCardProps> = ({
   return (
     <div
       onClick={() => setSelectedBattleAlgorithm(algoKey)}
+      onKeyDown={handleKeyDown}
       role="button"
       tabIndex={0}
       aria-label={`Select ${displayName} for educational coaching`}
@@ -132,7 +149,9 @@ export const AlgorithmRaceCard: React.FC<AlgorithmRaceCardProps> = ({
       <div className="space-y-1 relative z-10">
         <div className="flex items-center justify-between">
           <span
-            className={`text-xs font-mono font-semibold px-2 py-0.5 rounded bg-slate-800 text-${accentColor}-400 border border-slate-700`}
+            className={`text-xs font-mono font-semibold px-2 py-0.5 rounded bg-slate-800 ${
+              ACCENT_TEXT_CLASSES[accentColor] ?? 'text-slate-400'
+            } border border-slate-700`}
           >
             {badge}
           </span>

@@ -1,11 +1,12 @@
 import React from 'react';
 import { useBattleStore } from '../../store/battleStore';
+import { isBattleComplete } from './battleHelpers';
 import { Trophy, Crown, Zap, BarChart3, Clock } from 'lucide-react';
 
 export const WinnerBanner: React.FC = () => {
-  const { winner } = useBattleStore();
+  const { winner, algorithmResults, completedAlgorithms } = useBattleStore();
 
-  if (!winner) {
+  if (!winner || !isBattleComplete(algorithmResults, completedAlgorithms)) {
     return null;
   }
 

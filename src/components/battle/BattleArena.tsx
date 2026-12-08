@@ -5,6 +5,7 @@ import { WinnerBanner } from './WinnerBanner';
 import { BattleMetrics } from './BattleMetrics';
 import { BattleTimeline } from './BattleTimeline';
 import { AlgorithmCoach } from '../explanations';
+import { hasBattleResults } from './battleHelpers';
 import { Swords } from 'lucide-react';
 
 export const BattleArena: React.FC = () => {
@@ -17,7 +18,7 @@ export const BattleArena: React.FC = () => {
     setExplanationLevel,
   } = useBattleStore();
 
-  const hasResults = !!algorithmResults.naive;
+  const hasResults = hasBattleResults(algorithmResults);
 
   const algoDisplayNames: Record<string, string> = {
     naive: 'Naive Search',

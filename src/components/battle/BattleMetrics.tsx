@@ -1,6 +1,7 @@
 import React from 'react';
 import { useBattleStore } from '../../store/battleStore';
 import { BattleAlgorithmKey } from '../../types';
+import { hasBattleResults, isBattleComplete } from './battleHelpers';
 import { BarChart3, Clock, Shuffle, Target, Layers, Trophy } from 'lucide-react';
 
 export const BattleMetrics: React.FC = () => {
@@ -13,9 +14,11 @@ export const BattleMetrics: React.FC = () => {
     { key: 'boyer_moore', name: 'Boyer-Moore Algorithm' },
   ];
 
-  if (!algorithmResults.naive) {
+  if (!hasBattleResults(algorithmResults)) {
     return null;
   }
+
+  const raceComplete = isBattleComplete(algorithmResults, completedAlgorithms);
 
   return (
     <div className="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-xl space-y-4">
@@ -46,7 +49,7 @@ export const BattleMetrics: React.FC = () => {
             {algos.map(({ key, name }) => {
               const res = algorithmResults[key];
               if (!res) return null;
-              const isWinner = winner?.key === key;
+              const isWinner = raceComplete && winner?.key === key;
               const isDone = completedAlgorithms[key];
 
               return (
