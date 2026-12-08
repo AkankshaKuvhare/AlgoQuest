@@ -1,4 +1,13 @@
-import React, { createContext, useContext, useState, useEffect, useRef, useCallback, ReactNode } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+  useMemo,
+  ReactNode,
+} from 'react';
 import {
   AlgorithmExecutionResult,
   BattleAlgorithmKey,
@@ -41,6 +50,12 @@ export interface BattleContextType extends BattleState {
 }
 
 const BASE_STEP_DURATION_MS = 600;
+const BATTLE_KEYS: readonly BattleAlgorithmKey[] = [
+  'naive',
+  'kmp',
+  'rabin_karp',
+  'boyer_moore',
+];
 
 const initialResults: BattleResultsMap = {
   naive: null,
@@ -63,6 +78,92 @@ const initialCompleted: Record<BattleAlgorithmKey, boolean> = {
   boyer_moore: false,
 };
 
+function deriveBattleProgress(
+  globalStep: number,
+  results: BattleResultsMap
+): {
+  steps: Record<BattleAlgorithmKey, number>;
+  completed: Record<BattleAlgorithmKey, boolean>;
+  allCompleted: boolean;
+} {
+  const steps: Record<BattleAlgorithmKey, number> = { ...initialSteps };
+  const completed: Record<BattleAlgorithmKey, boolean> = { ...initialCompleted };
+  let presentCount = 0;
+  let completedCount = 0;
+
+  for (const key of BATTLE_KEYS) {
+    const res = results[key];
+    if (res && res.steps.length > 0) {
+      presentCount++;
+      const lastIndex = res.steps.length - 1;
+      const algoStep = Math.max(0, Math.min(globalStep, lastIndex));
+      steps[key] = algoStep;
+      const isDone = algoStep >= lastIndex;
+      completed[key] = isDone;
+      if (isDone) completedCount++;
+    }
+  }
+
+  return {
+    steps,
+    completed,
+    allCompleted: presentCount > 0 && completedCount === presentCount,
+  };
+}
+
+function computeDeterministicWinner(results: BattleResultsMap): BattleWinner | null {
+  const algos: { key: BattleAlgorithmKey; result: AlgorithmExecutionResult }[] = [];
+
+  for (const key of BATTLE_KEYS) {
+    const res = results[key];
+    if (res) algos.push({ key, result: res });
+  }
+
+  if (algos.length === 0) return null;
+
+  // Deterministic total ordering:
+  // 1. Lowest execution time
+  // 2. Lowest comparisons
+  // 3. Lowest shifts
+  // 4. Alphabetical algorithm name
+  algos.sort((a, b) => {
+    if (a.result.execution_time !== b.result.execution_time) {
+      return a.result.execution_time - b.result.execution_time;
+    }
+    if (a.result.comparisons !== b.result.comparisons) {
+      return a.result.comparisons - b.result.comparisons;
+    }
+    if (a.result.shifts !== b.result.shifts) {
+      return a.result.shifts - b.result.shifts;
+    }
+    return a.result.algorithm.localeCompare(b.result.algorithm);
+  });
+
+  const top = algos[0];
+  const second = algos[1];
+
+  let reason = `${top.result.algorithm} wins with lowest execution time (${top.result.execution_time.toFixed(4)} ms)`;
+  if (second && top.result.execution_time === second.result.execution_time) {
+    if (top.result.comparisons !== second.result.comparisons) {
+      reason = `${top.result.algorithm} wins tie-breaker with fewer comparisons (${top.result.comparisons} vs ${second.result.comparisons})`;
+    } else if (top.result.shifts !== second.result.shifts) {
+      reason = `${top.result.algorithm} wins tie-breaker with fewer shifts (${top.result.shifts} vs ${second.result.shifts})`;
+    } else {
+      reason = `${top.result.algorithm} wins deterministic alphabetical tie-breaker`;
+    }
+  } else if (top.result.comparisons < (second?.result.comparisons ?? Infinity)) {
+    reason = `${top.result.algorithm} wins with lowest execution time (${top.result.execution_time.toFixed(4)} ms) and fewer comparisons (${top.result.comparisons})`;
+  }
+
+  return {
+    algorithm: top.result.algorithm,
+    key: top.key,
+    reason,
+    executionTime: top.result.execution_time,
+    comparisons: top.result.comparisons,
+  };
+}
+
 const BattleContext = createContext<BattleContextType | undefined>(undefined);
 
 export interface BattleProviderProps {
@@ -76,8 +177,6 @@ export const BattleProvider: React.FC<BattleProviderProps> = ({ children }) => {
   const [isBattleRunning, setIsBattleRunning] = useState<boolean>(false);
   const [battleSpeed, setBattleSpeedState] = useState<number>(1);
   const [winner, setWinner] = useState<BattleWinner | null>(null);
-  const [completedAlgorithms, setCompletedAlgorithms] = useState<Record<BattleAlgorithmKey, boolean>>(initialCompleted);
-  const [currentBattleStep, setCurrentBattleStep] = useState<Record<BattleAlgorithmKey, number>>(initialSteps);
   const [currentGlobalStep, setCurrentGlobalStep] = useState<number>(0);
   const [maxSteps, setMaxSteps] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -86,6 +185,8 @@ export const BattleProvider: React.FC<BattleProviderProps> = ({ children }) => {
   const [explanationLevel, setExplanationLevel] = useState<ExplanationLevel>('intermediate');
 
   const timerRef = useRef<number | null>(null);
+  const battleRequestIdRef = useRef<number>(0);
+  const winnerCacheRef = useRef<BattleWinner | null>(null);
 
   const clearTimer = useCallback(() => {
     if (timerRef.current !== null) {
@@ -94,47 +195,29 @@ export const BattleProvider: React.FC<BattleProviderProps> = ({ children }) => {
     }
   }, []);
 
+  const {
+    steps: currentBattleStep,
+    completed: completedAlgorithms,
+    allCompleted,
+  } = useMemo(
+    () => deriveBattleProgress(currentGlobalStep, algorithmResults),
+    [currentGlobalStep, algorithmResults]
+  );
+
   const calculateWinner = useCallback((): BattleWinner | null => {
-    const algos: { key: BattleAlgorithmKey; result: AlgorithmExecutionResult }[] = [];
-
-    if (algorithmResults.naive) algos.push({ key: 'naive', result: algorithmResults.naive });
-    if (algorithmResults.kmp) algos.push({ key: 'kmp', result: algorithmResults.kmp });
-    if (algorithmResults.rabin_karp) algos.push({ key: 'rabin_karp', result: algorithmResults.rabin_karp });
-    if (algorithmResults.boyer_moore) algos.push({ key: 'boyer_moore', result: algorithmResults.boyer_moore });
-
-    if (algos.length === 0) return null;
-
-    // Sort criteria:
-    // 1. Lowest execution time
-    // 2. Lowest character comparisons
-    algos.sort((a, b) => {
-      if (Math.abs(a.result.execution_time - b.result.execution_time) > 0.0001) {
-        return a.result.execution_time - b.result.execution_time;
-      }
-      return a.result.comparisons - b.result.comparisons;
-    });
-
-    const top = algos[0];
-    const second = algos[1];
-
-    let reason = `${top.result.algorithm} wins with lowest execution time (${top.result.execution_time.toFixed(4)} ms)`;
-    if (second && Math.abs(top.result.execution_time - second.result.execution_time) <= 0.0001) {
-      reason = `${top.result.algorithm} wins with minimum comparisons (${top.result.comparisons} vs ${second.result.comparisons})`;
-    } else if (top.result.comparisons < (second?.result.comparisons ?? Infinity)) {
-      reason = `${top.result.algorithm} wins with lowest execution time (${top.result.execution_time.toFixed(4)} ms) and fewer comparisons (${top.result.comparisons})`;
+    if (winnerCacheRef.current) {
+      return winnerCacheRef.current;
     }
-
-    const calculated: BattleWinner = {
-      algorithm: top.result.algorithm,
-      key: top.key,
-      reason,
-      executionTime: top.result.execution_time,
-      comparisons: top.result.comparisons,
-    };
-
-    setWinner(calculated);
+    if (!allCompleted) {
+      return null;
+    }
+    const calculated = computeDeterministicWinner(algorithmResults);
+    if (calculated) {
+      winnerCacheRef.current = calculated;
+      setWinner(calculated);
+    }
     return calculated;
-  }, [algorithmResults]);
+  }, [allCompleted, algorithmResults]);
 
   const pauseBattle = useCallback(() => {
     clearTimer();
@@ -142,23 +225,17 @@ export const BattleProvider: React.FC<BattleProviderProps> = ({ children }) => {
   }, [clearTimer]);
 
   const resumeBattle = useCallback(() => {
-    if (maxSteps === 0) return;
+    if (maxSteps === 0 || isBattleRunning) return;
     if (currentGlobalStep >= maxSteps) {
       setCurrentGlobalStep(0);
-      setCurrentBattleStep(initialSteps);
-      setCompletedAlgorithms(initialCompleted);
-      setWinner(null);
     }
     setIsBattleRunning(true);
-  }, [maxSteps, currentGlobalStep]);
+  }, [maxSteps, isBattleRunning, currentGlobalStep]);
 
   const resetBattle = useCallback(() => {
     clearTimer();
     setIsBattleRunning(false);
     setCurrentGlobalStep(0);
-    setCurrentBattleStep(initialSteps);
-    setCompletedAlgorithms(initialCompleted);
-    setWinner(null);
   }, [clearTimer]);
 
   const setBattleSpeed = useCallback((speed: number) => {
@@ -169,32 +246,10 @@ export const BattleProvider: React.FC<BattleProviderProps> = ({ children }) => {
     (targetGlobalStep: number) => {
       clearTimer();
       setIsBattleRunning(false);
-
       const clampedGlobal = Math.max(0, Math.min(maxSteps, targetGlobalStep));
       setCurrentGlobalStep(clampedGlobal);
-
-      const nextSteps: Record<BattleAlgorithmKey, number> = { ...initialSteps };
-      const nextCompleted: Record<BattleAlgorithmKey, boolean> = { ...initialCompleted };
-
-      (['naive', 'kmp', 'rabin_karp', 'boyer_moore'] as BattleAlgorithmKey[]).forEach((key) => {
-        const res = algorithmResults[key];
-        if (res && res.steps.length > 0) {
-          const algoStep = Math.min(clampedGlobal, res.steps.length - 1);
-          nextSteps[key] = algoStep;
-          nextCompleted[key] = algoStep >= res.steps.length - 1;
-        }
-      });
-
-      setCurrentBattleStep(nextSteps);
-      setCompletedAlgorithms(nextCompleted);
-
-      if (clampedGlobal >= maxSteps && maxSteps > 0) {
-        calculateWinner();
-      } else {
-        setWinner(null);
-      }
     },
-    [clearTimer, maxSteps, algorithmResults, calculateWinner]
+    [clearTimer, maxSteps]
   );
 
   const stepForward = useCallback(() => {
@@ -209,10 +264,17 @@ export const BattleProvider: React.FC<BattleProviderProps> = ({ children }) => {
 
   const startBattle = useCallback(
     async (text: string, pattern: string) => {
+      const requestId = ++battleRequestIdRef.current;
+
+      clearTimer();
+      setIsBattleRunning(false);
       setIsLoading(true);
       setError(null);
-      clearTimer();
       setWinner(null);
+      winnerCacheRef.current = null;
+      setAlgorithmResults(initialResults);
+      setMaxSteps(0);
+      setCurrentGlobalStep(0);
       setBattleText(text);
       setBattlePattern(pattern);
 
@@ -225,6 +287,11 @@ export const BattleProvider: React.FC<BattleProviderProps> = ({ children }) => {
           algorithmService.runAlgorithm({ text, pattern, algorithm: 'Boyer-Moore' }),
         ]);
 
+        // Discard stale responses if a newer battle was initiated while waiting
+        if (battleRequestIdRef.current !== requestId) {
+          return;
+        }
+
         const results: BattleResultsMap = {
           naive: { ...naiveRes, steps: normalizeTelemetrySteps(naiveRes.steps, text, pattern) },
           kmp: { ...kmpRes, steps: normalizeTelemetrySteps(kmpRes.steps, text, pattern) },
@@ -232,125 +299,139 @@ export const BattleProvider: React.FC<BattleProviderProps> = ({ children }) => {
           boyer_moore: { ...boyerRes, steps: normalizeTelemetrySteps(boyerRes.steps, text, pattern) },
         };
 
-        const calculatedMax = Math.max(
-          naiveRes.steps.length,
-          kmpRes.steps.length,
-          rabinRes.steps.length,
-          boyerRes.steps.length
+        const longestStepCount = Math.max(
+          results.naive?.steps.length ?? 0,
+          results.kmp?.steps.length ?? 0,
+          results.rabin_karp?.steps.length ?? 0,
+          results.boyer_moore?.steps.length ?? 0
         );
+        const calculatedMax = Math.max(0, longestStepCount - 1);
 
         setAlgorithmResults(results);
         setMaxSteps(calculatedMax);
         setCurrentGlobalStep(0);
-        setCurrentBattleStep(initialSteps);
-        setCompletedAlgorithms(initialCompleted);
-        setIsBattleRunning(true);
+
+        if (calculatedMax === 0) {
+          const immediateWinner = computeDeterministicWinner(results);
+          winnerCacheRef.current = immediateWinner;
+          setWinner(immediateWinner);
+          setIsBattleRunning(false);
+        } else {
+          setIsBattleRunning(true);
+        }
       } catch (err) {
+        if (battleRequestIdRef.current !== requestId) {
+          return;
+        }
         setError(err instanceof Error ? err.message : 'Battle initialization failed');
         setIsBattleRunning(false);
       } finally {
-        setIsLoading(false);
+        if (battleRequestIdRef.current === requestId) {
+          setIsLoading(false);
+        }
       }
     },
     [clearTimer]
   );
 
-  // Playback timer loop
+  // Single-timer playback loop (pure functional increment, no nested setState)
   useEffect(() => {
-    if (!isBattleRunning) {
-      clearTimer();
-      return;
-    }
+    clearTimer();
 
-    if (maxSteps > 0 && currentGlobalStep >= maxSteps) {
-      setIsBattleRunning(false);
-      clearTimer();
-      calculateWinner();
+    if (!isBattleRunning || maxSteps === 0 || currentGlobalStep >= maxSteps) {
       return;
     }
 
     const intervalMs = Math.max(30, Math.round(BASE_STEP_DURATION_MS / battleSpeed));
 
     timerRef.current = window.setTimeout(() => {
-      setCurrentGlobalStep((prevGlobal) => {
-        const nextGlobal = prevGlobal + 1;
-
-        // Advance each algorithm's individual step
-        setCurrentBattleStep((prevSteps) => {
-          const updatedSteps: Record<BattleAlgorithmKey, number> = { ...prevSteps };
-          const updatedCompleted: Record<BattleAlgorithmKey, boolean> = { ...completedAlgorithms };
-
-          (['naive', 'kmp', 'rabin_karp', 'boyer_moore'] as BattleAlgorithmKey[]).forEach((key) => {
-            const res = algorithmResults[key];
-            if (res && res.steps.length > 0) {
-              if (prevSteps[key] < res.steps.length - 1) {
-                updatedSteps[key] = prevSteps[key] + 1;
-              }
-              updatedCompleted[key] = updatedSteps[key] >= res.steps.length - 1;
-            }
-          });
-
-          setCompletedAlgorithms(updatedCompleted);
-          return updatedSteps;
-        });
-
-        if (nextGlobal >= maxSteps) {
-          setIsBattleRunning(false);
-          calculateWinner();
-        }
-
-        return nextGlobal;
-      });
+      timerRef.current = null;
+      setCurrentGlobalStep((prev) => Math.min(maxSteps, prev + 1));
     }, intervalMs);
 
-    return () => {
-      clearTimer();
-    };
-  }, [
-    isBattleRunning,
-    currentGlobalStep,
-    maxSteps,
-    battleSpeed,
-    algorithmResults,
-    completedAlgorithms,
-    clearTimer,
-    calculateWinner,
-  ]);
+    return clearTimer;
+  }, [isBattleRunning, currentGlobalStep, maxSteps, battleSpeed, clearTimer]);
 
-  // Clean unmount
+  // Stop playback and compute winner exactly once when all algorithms finish
+  useEffect(() => {
+    if (!allCompleted) return;
+
+    if (isBattleRunning) {
+      clearTimer();
+      setIsBattleRunning(false);
+    }
+
+    if (!winnerCacheRef.current) {
+      const calculated = computeDeterministicWinner(algorithmResults);
+      if (calculated) {
+        winnerCacheRef.current = calculated;
+        setWinner(calculated);
+      }
+    }
+  }, [allCompleted, isBattleRunning, algorithmResults, clearTimer]);
+
+  // Clean up timer and invalidate any in-flight startBattle on unmount
   useEffect(() => {
     return () => {
+      battleRequestIdRef.current++;
       clearTimer();
     };
   }, [clearTimer]);
 
-  const value: BattleContextType = {
-    battleText,
-    battlePattern,
-    algorithmResults,
-    isBattleRunning,
-    battleSpeed,
-    winner,
-    completedAlgorithms,
-    currentBattleStep,
-    currentGlobalStep,
-    maxSteps,
-    isLoading,
-    error,
-    selectedBattleAlgorithm,
-    explanationLevel,
-    startBattle,
-    resetBattle,
-    setBattleSpeed,
-    pauseBattle,
-    resumeBattle,
-    jumpToBattleStep,
-    stepForward,
-    stepBackward,
-    calculateWinner,
-    setSelectedBattleAlgorithm,
-    setExplanationLevel,
-  };
+  const value: BattleContextType = useMemo(
+    () => ({
+      battleText,
+      battlePattern,
+      algorithmResults,
+      isBattleRunning,
+      battleSpeed,
+      winner,
+      completedAlgorithms,
+      currentBattleStep,
+      currentGlobalStep,
+      maxSteps,
+      isLoading,
+      error,
+      selectedBattleAlgorithm,
+      explanationLevel,
+      startBattle,
+      resetBattle,
+      setBattleSpeed,
+      pauseBattle,
+      resumeBattle,
+      jumpToBattleStep,
+      stepForward,
+      stepBackward,
+      calculateWinner,
+      setSelectedBattleAlgorithm,
+      setExplanationLevel,
+    }),
+    [
+      battleText,
+      battlePattern,
+      algorithmResults,
+      isBattleRunning,
+      battleSpeed,
+      winner,
+      completedAlgorithms,
+      currentBattleStep,
+      currentGlobalStep,
+      maxSteps,
+      isLoading,
+      error,
+      selectedBattleAlgorithm,
+      explanationLevel,
+      startBattle,
+      resetBattle,
+      setBattleSpeed,
+      pauseBattle,
+      resumeBattle,
+      jumpToBattleStep,
+      stepForward,
+      stepBackward,
+      calculateWinner,
+    ]
+  );
 
   return React.createElement(BattleContext.Provider, { value }, children);
 };
