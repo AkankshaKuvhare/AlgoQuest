@@ -126,3 +126,46 @@ export interface StepExplanation {
   benefit: string;
   complexityInsight?: string;
 }
+
+export type BenchmarkDatasetType =
+  | 'random'
+  | 'repeated'
+  | 'worst_case'
+  | 'best_case'
+  | 'multi_match';
+
+export type BenchmarkAlgorithmOption =
+  | 'ALL'
+  | 'Naive'
+  | 'KMP'
+  | 'Rabin-Karp'
+  | 'Boyer-Moore';
+
+export interface BenchmarkRunRequest {
+  text_size: number;
+  pattern_size: number;
+  dataset_type: BenchmarkDatasetType;
+  algorithms: string[];
+}
+
+export interface BenchmarkAlgorithmResult {
+  algorithm: string;
+  execution_time: number;
+  comparisons: number;
+  shifts: number;
+  matches: number;
+}
+
+export interface BenchmarkRunResponse {
+  experiment_id?: number | null;
+  dataset_type: string;
+  text_size: number;
+  pattern_size: number;
+  results: BenchmarkAlgorithmResult[];
+}
+
+export interface BenchmarkDataRow extends BenchmarkAlgorithmResult {
+  text_size: number;
+  pattern_size: number;
+  dataset_type: string;
+}

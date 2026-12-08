@@ -17,7 +17,7 @@ class BenchmarkRequest(BaseModel):
     )
     dataset_type: str = Field(
         "random",
-        description="Dataset distribution: random, worst_case, natural_text, or dna",
+        description="Dataset distribution: random, repeated, worst_case, best_case, multi_match, natural_text, or dna",
     )
     algorithms: List[str] = Field(
         default=["Naive", "KMP", "Rabin-Karp", "Boyer-Moore"],

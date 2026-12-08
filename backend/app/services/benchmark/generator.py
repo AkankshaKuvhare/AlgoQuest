@@ -88,6 +88,44 @@ def generate_dna_dataset(text_size: int, pattern_size: int) -> Tuple[str, str]:
     return text, pattern
 
 
+def generate_repeated_dataset(text_size: int, pattern_size: int) -> Tuple[str, str]:
+    """
+    Generates a uniform repeated-character input:
+    Text = 'A' * n, Pattern = 'A' * m.
+    Produces maximal overlapping matches and maximal Rabin-Karp hash collisions.
+    """
+    pattern_size = min(pattern_size, text_size)
+    text = "A" * text_size
+    pattern = "A" * pattern_size
+    return text, pattern
+
+
+def generate_best_case_dataset(text_size: int, pattern_size: int) -> Tuple[str, str]:
+    """
+    Generates a disjoint-alphabet best-case input:
+    Text = 'A' * n, Pattern = 'Z' * m.
+    Allows immediate mismatch on first check for Naive/KMP and full m-step jumps for Boyer-Moore.
+    """
+    pattern_size = min(pattern_size, text_size)
+    text = "A" * text_size
+    pattern = "Z" * pattern_size
+    return text, pattern
+
+
+def generate_multi_match_dataset(text_size: int, pattern_size: int) -> Tuple[str, str]:
+    """
+    Generates text containing frequent periodic occurrences of the search pattern.
+    """
+    pattern_size = min(pattern_size, text_size)
+    unit = "ABAC"
+    pattern = ((unit * ((pattern_size // len(unit)) + 1)))[:pattern_size]
+    spacer = "XYZ"
+    block = pattern + spacer
+    repeats = (text_size // len(block)) + 1
+    text = (block * repeats)[:text_size]
+    return text, pattern
+
+
 def generate_benchmark_dataset(
     dataset_type: str, text_size: int, pattern_size: int
 ) -> Tuple[str, str]:
@@ -98,6 +136,12 @@ def generate_benchmark_dataset(
 
     if dtype == "worst_case":
         return generate_worst_case_dataset(text_size, pattern_size)
+    elif dtype == "repeated" or dtype == "repeated_characters":
+        return generate_repeated_dataset(text_size, pattern_size)
+    elif dtype == "best_case":
+        return generate_best_case_dataset(text_size, pattern_size)
+    elif dtype == "multi_match":
+        return generate_multi_match_dataset(text_size, pattern_size)
     elif dtype == "natural_text" or dtype == "natural":
         return generate_natural_text_dataset(text_size, pattern_size)
     elif dtype == "dna":
