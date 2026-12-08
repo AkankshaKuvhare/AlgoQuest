@@ -1,4 +1,5 @@
 import { AuthResponse, LoginPayload, RegisterPayload, UserProfile } from '../types';
+import { parseApiResponse } from './api';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 const TOKEN_KEY = 'pattern_quest_auth_token';
@@ -16,12 +17,10 @@ export const authService = {
       body: JSON.stringify(payload),
     });
 
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data.detail || 'Registration failed. Please check your details.');
-    }
-
-    return data as AuthResponse;
+    return parseApiResponse<AuthResponse>(
+      response,
+      'Registration failed. Please check your details.'
+    );
   },
 
   /**
@@ -36,12 +35,10 @@ export const authService = {
       body: JSON.stringify(payload),
     });
 
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data.detail || 'Login failed. Invalid username/email or password.');
-    }
-
-    return data as AuthResponse;
+    return parseApiResponse<AuthResponse>(
+      response,
+      'Login failed. Invalid username/email or password.'
+    );
   },
 
   /**
@@ -54,12 +51,7 @@ export const authService = {
       },
     });
 
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data.detail || 'Session expired or invalid.');
-    }
-
-    return data as UserProfile;
+    return parseApiResponse<UserProfile>(response, 'Session expired or invalid.');
   },
 
   /**

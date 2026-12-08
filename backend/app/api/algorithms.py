@@ -1,3 +1,4 @@
+import logging
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
@@ -6,6 +7,8 @@ from app.models.user import User
 from app.models.algorithm_run import AlgorithmRun
 from app.schemas.algorithm_run import AlgorithmRunRequest, AlgorithmExecutionResult
 from app.services.algorithms import run_algorithm
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/algorithm", tags=["Algorithms"])
 
@@ -50,7 +53,10 @@ def run_string_algorithm(
             result["saved_run_id"] = run_record.id
         except Exception:
             db.rollback()
-            # Non-blocking logging if DB save fails
-            pass
+            logger.exception(
+                "Failed to persist AlgorithmRun for user_id=%s algorithm=%s",
+                current_user.id,
+                result.get("algorithm"),
+            )
 
     return AlgorithmExecutionResult(**result)

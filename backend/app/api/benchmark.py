@@ -1,3 +1,4 @@
+import logging
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
@@ -13,6 +14,8 @@ from app.services.benchmark import (
     generate_benchmark_dataset,
     execute_benchmark_run,
 )
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/benchmark", tags=["Benchmark Lab"])
 
@@ -89,8 +92,12 @@ def run_benchmark(
         db.commit()
     except Exception:
         db.rollback()
-        # Non-fatal if database persistence fails during transient issues
-        pass
+        logger.exception(
+            "Failed to persist BenchmarkExperiment (dataset_type=%s, text_size=%s, pattern_size=%s)",
+            payload.dataset_type,
+            payload.text_size,
+            payload.pattern_size,
+        )
 
     typed_results = [BenchmarkAlgorithmResult(**r) for r in results_data]
 

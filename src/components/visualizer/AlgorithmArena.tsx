@@ -5,6 +5,7 @@ import { PatternViewer } from './PatternViewer';
 import { ComparisonPanel } from './ComparisonPanel';
 import { StepInfoPanel } from './StepInfoPanel';
 import { MetricsPanel } from './MetricsPanel';
+import { ComplexityAnalyzer } from './ComplexityAnalyzer';
 import { PlaybackController } from './PlaybackController';
 import { AlgorithmCoach } from '../explanations';
 import { Swords, Sparkles } from 'lucide-react';
@@ -47,6 +48,9 @@ export const AlgorithmArena: React.FC = () => {
     <div className="space-y-5">
       {/* 1. Live Telemetry Metrics */}
       <MetricsPanel />
+
+      {/* 1b. Theoretical vs Observed Complexity Analyzer */}
+      <ComplexityAnalyzer />
 
       {/* 2. Character Grid Viewers (Text & Pattern) */}
       <div className="space-y-4">

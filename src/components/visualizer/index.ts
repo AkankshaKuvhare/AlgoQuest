@@ -4,6 +4,7 @@ export * from './PatternViewer';
 export * from './ComparisonPanel';
 export * from './TimelineControls';
 export * from './MetricsPanel';
+export * from './ComplexityAnalyzer';
 export * from './PlaybackController';
 export * from './SpeedSelector';
 export * from './StepInfoPanel';

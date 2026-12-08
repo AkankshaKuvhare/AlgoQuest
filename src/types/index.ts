@@ -1,5 +1,7 @@
 export interface HealthCheckResponse {
   status: string;
+  database?: string;
+  timestamp?: string;
 }
 
 export interface UserProfile {

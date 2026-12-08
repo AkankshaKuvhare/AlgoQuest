@@ -1,4 +1,5 @@
 import { AlgorithmExecutionResult, AlgorithmRunRequest } from '../types';
+import { parseApiResponse } from './api';
 import { authService } from './auth';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
@@ -24,11 +25,9 @@ export const algorithmService = {
       body: JSON.stringify(payload),
     });
 
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data.detail || 'Algorithm execution failed. Please verify your input.');
-    }
-
-    return data as AlgorithmExecutionResult;
+    return parseApiResponse<AlgorithmExecutionResult>(
+      response,
+      'Algorithm execution failed. Please verify your input.'
+    );
   },
 };
