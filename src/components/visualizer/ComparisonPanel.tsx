@@ -78,7 +78,7 @@ export const ComparisonPanel: React.FC = () => {
             {/* Text Character Tile */}
             <div className="flex flex-col items-center">
               <span className="text-[10px] text-slate-500 font-mono mb-1">
-                T[{currentStep.text_index}]
+                T[{currentStep.textIndex}]
               </span>
               <div
                 className={`w-12 h-14 rounded-xl flex items-center justify-center font-mono text-xl font-bold border shadow-inner ${
@@ -116,7 +116,7 @@ export const ComparisonPanel: React.FC = () => {
             {/* Pattern Character Tile */}
             <div className="flex flex-col items-center">
               <span className="text-[10px] text-slate-500 font-mono mb-1">
-                P[{currentStep.pattern_index}]
+                P[{currentStep.patternIndex}]
               </span>
               <div
                 className={`w-12 h-14 rounded-xl flex items-center justify-center font-mono text-xl font-bold border shadow-inner ${
@@ -134,11 +134,11 @@ export const ComparisonPanel: React.FC = () => {
         ) : (
           <div className="text-center py-2 text-slate-400 text-sm font-mono">
             {currentStep.action === 'hash_check'
-              ? `Window Hash: ${currentStep.metadata?.window_hash ?? '-'} vs Pattern Hash: ${currentStep.metadata?.pattern_hash ?? '-'}`
+              ? `Window Hash: ${currentStep.algorithmMetadata?.window_hash ?? '-'} vs Pattern Hash: ${currentStep.algorithmMetadata?.pattern_hash ?? '-'}`
               : currentStep.action === 'rolling_hash_update'
-              ? `Rolling Hash Update (${currentStep.metadata?.old_hash ?? '-'} → ${currentStep.metadata?.new_hash ?? '-'})`
+              ? `Rolling Hash Update (${currentStep.algorithmMetadata?.old_hash ?? '-'} → ${currentStep.algorithmMetadata?.new_hash ?? '-'})`
               : currentStep.action === 'align_window'
-              ? `Shift to s = ${currentStep.metadata?.shift ?? currentStep.text_index}`
+              ? `Shift to s = ${currentStep.windowStart ?? currentStep.textIndex}`
               : currentStep.description}
           </div>
         )}

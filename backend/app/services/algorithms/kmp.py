@@ -136,6 +136,8 @@ def kmp_search(text: str, pattern: str) -> Dict[str, Any]:
                 )
             ],
             extra_data={"lps": [], "lps_steps": []},
+            text=text,
+            pattern=pattern,
         )
 
     # Preprocessing: Construct the LPS table
@@ -160,6 +162,8 @@ def kmp_search(text: str, pattern: str) -> Dict[str, Any]:
                 )
             ],
             extra_data={"lps": lps, "lps_steps": lps_steps},
+            text=text,
+            pattern=pattern,
         )
 
     # Matching phase
@@ -258,4 +262,6 @@ def kmp_search(text: str, pattern: str) -> Dict[str, Any]:
         start_time=start_time,
         steps=steps,
         extra_data={"lps": lps, "lps_steps": lps_steps},
+        text=text,
+        pattern=pattern,
     )

@@ -13,8 +13,8 @@ export const StepInfoPanel: React.FC = () => {
     );
   }
 
-  const hasMetadata =
-    currentStep.metadata && Object.keys(currentStep.metadata).length > 0;
+  const algoMeta = currentStep.algorithmMetadata ?? {};
+  const hasMetadata = Object.keys(algoMeta).length > 0;
 
   return (
     <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-md flex flex-col justify-between space-y-3">
@@ -34,11 +34,11 @@ export const StepInfoPanel: React.FC = () => {
       <div className="grid grid-cols-2 gap-2 text-xs font-mono">
         <div className="p-2 rounded-lg bg-slate-950 border border-slate-800/80 flex items-center justify-between">
           <span className="text-slate-500">Text Index (i):</span>
-          <span className="text-sky-400 font-bold">{currentStep.text_index}</span>
+          <span className="text-sky-400 font-bold">{currentStep.textIndex}</span>
         </div>
         <div className="p-2 rounded-lg bg-slate-950 border border-slate-800/80 flex items-center justify-between">
           <span className="text-slate-500">Pattern Index (j):</span>
-          <span className="text-amber-400 font-bold">{currentStep.pattern_index}</span>
+          <span className="text-amber-400 font-bold">{currentStep.patternIndex}</span>
         </div>
       </div>
 
@@ -47,13 +47,13 @@ export const StepInfoPanel: React.FC = () => {
         {currentStep.description}
       </div>
 
-      {/* Metadata details */}
+      {/* Algorithm-specific Metadata details */}
       {hasMetadata && (
         <div className="pt-2 border-t border-slate-800/60 flex items-center gap-1.5 text-[11px] text-slate-400 font-mono overflow-x-auto">
           <Code2 className="w-3 h-3 text-indigo-400 shrink-0" />
           <span className="text-slate-500 shrink-0">Meta:</span>
           <div className="flex items-center gap-2">
-            {Object.entries(currentStep.metadata!).map(([key, val]) => (
+            {Object.entries(algoMeta).map(([key, val]) => (
               <span key={key} className="bg-slate-800/80 px-1.5 py-0.5 rounded text-slate-300">
                 <span className="text-slate-500">{key}:</span> {String(val)}
               </span>

@@ -7,6 +7,7 @@ import {
   ExplanationLevel,
 } from '../types';
 import { algorithmService } from '../services/algorithmService';
+import { normalizeTelemetrySteps } from '../utils/telemetry';
 
 export interface BattleState {
   battleText: string;
@@ -225,10 +226,10 @@ export const BattleProvider: React.FC<BattleProviderProps> = ({ children }) => {
         ]);
 
         const results: BattleResultsMap = {
-          naive: naiveRes,
-          kmp: kmpRes,
-          rabin_karp: rabinRes,
-          boyer_moore: boyerRes,
+          naive: { ...naiveRes, steps: normalizeTelemetrySteps(naiveRes.steps, text, pattern) },
+          kmp: { ...kmpRes, steps: normalizeTelemetrySteps(kmpRes.steps, text, pattern) },
+          rabin_karp: { ...rabinRes, steps: normalizeTelemetrySteps(rabinRes.steps, text, pattern) },
+          boyer_moore: { ...boyerRes, steps: normalizeTelemetrySteps(boyerRes.steps, text, pattern) },
         };
 
         const calculatedMax = Math.max(

@@ -39,12 +39,28 @@ export interface AlgorithmMeta {
 }
 
 export interface AlgorithmStep {
-  step_index: number;
-  text_index: number;
-  pattern_index: number;
-  action: string;
-  comparison_result: boolean | null;
+  // Unified telemetry schema
+  textIndex: number;
+  patternIndex: number;
+  windowStart: number | null;
+  windowEnd: number | null;
+  comparison: boolean;
+  matched: boolean | null;
+  shiftFrom: number | null;
+  shiftTo: number | null;
+  matchStart: number | null;
+  matchEnd: number | null;
+  textChar: string | null;
+  patternChar: string | null;
   description: string;
+  action: string;
+  algorithmMetadata: Record<string, any>;
+
+  // Backward-compatible legacy fields
+  step_index?: number;
+  text_index?: number;
+  pattern_index?: number;
+  comparison_result?: boolean | null;
   metadata?: Record<string, any>;
 }
 

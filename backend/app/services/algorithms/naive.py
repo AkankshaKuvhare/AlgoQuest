@@ -58,6 +58,8 @@ def naive_search(text: str, pattern: str) -> Dict[str, Any]:
                     description="Empty pattern provided; matching terminated.",
                 )
             ],
+            text=text,
+            pattern=pattern,
         )
 
     # Edge Case 2: Pattern longer than text
@@ -78,6 +80,8 @@ def naive_search(text: str, pattern: str) -> Dict[str, Any]:
                     description=f"Pattern length ({m}) exceeds text length ({n}); 0 matches possible.",
                 )
             ],
+            text=text,
+            pattern=pattern,
         )
 
     # Main sliding window loop: test all shifts from 0 to n - m
@@ -159,4 +163,6 @@ def naive_search(text: str, pattern: str) -> Dict[str, Any]:
         shifts=shifts,
         start_time=start_time,
         steps=steps,
+        text=text,
+        pattern=pattern,
     )

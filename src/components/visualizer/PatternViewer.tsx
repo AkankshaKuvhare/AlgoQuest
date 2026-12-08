@@ -8,7 +8,7 @@ export const PatternViewer: React.FC = () => {
     return null;
   }
 
-  const currentPatternIdx = currentStep ? currentStep.pattern_index : 0;
+  const currentPatternIdx = currentStep ? currentStep.patternIndex : 0;
   const lpsArray = executionResult?.lps;
   const badCharTable = executionResult?.bad_char_table;
 
@@ -40,9 +40,9 @@ export const PatternViewer: React.FC = () => {
             let colorClasses = 'text-slate-300 bg-slate-900/60 border-slate-800';
 
             if (isCurrentPatternIdx) {
-              if (currentStep?.comparison_result === true) {
+              if (currentStep?.matched === true) {
                 colorClasses = 'text-emerald-300 bg-emerald-950/80 border-emerald-500 ring-2 ring-emerald-500 shadow-lg shadow-emerald-500/20';
-              } else if (currentStep?.comparison_result === false) {
+              } else if (currentStep?.matched === false) {
                 colorClasses = 'text-rose-300 bg-rose-950/80 border-rose-500 ring-2 ring-rose-500 shadow-lg shadow-rose-500/20';
               } else {
                 colorClasses = 'text-amber-300 bg-amber-950/80 border-amber-500 ring-2 ring-amber-500 shadow-lg shadow-amber-500/20';

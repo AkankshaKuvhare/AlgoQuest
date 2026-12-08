@@ -77,6 +77,8 @@ def boyer_moore_search(text: str, pattern: str) -> Dict[str, Any]:
                 )
             ],
             extra_data={"bad_char_table": {}},
+            text=text,
+            pattern=pattern,
         )
 
     # Precomputation: Bad Character Table
@@ -101,6 +103,8 @@ def boyer_moore_search(text: str, pattern: str) -> Dict[str, Any]:
                 )
             ],
             extra_data={"bad_char_table": bad_char_table},
+            text=text,
+            pattern=pattern,
         )
 
     # Search phase using right-to-left scanning
@@ -218,4 +222,6 @@ def boyer_moore_search(text: str, pattern: str) -> Dict[str, Any]:
         start_time=start_time,
         steps=steps,
         extra_data={"bad_char_table": bad_char_table},
+        text=text,
+        pattern=pattern,
     )

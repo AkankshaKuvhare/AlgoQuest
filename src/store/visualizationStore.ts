@@ -5,6 +5,7 @@ import {
   LiveMetrics,
   buildCumulativeMatchIndices,
   buildCumulativeMetrics,
+  normalizeTelemetrySteps,
 } from '../utils/telemetry';
 
 export interface VisualizationState {
@@ -76,14 +77,14 @@ export const VisualizationProvider: React.FC<VisualizationProviderProps> = ({ ch
   const currentComparison: ComparisonState | null = currentStep
     ? {
         charText:
-          currentStep.metadata?.char_text ??
-          (currentStep.text_index < text.length ? text[currentStep.text_index] : ''),
+          currentStep.textChar ??
+          (currentStep.textIndex < text.length ? text[currentStep.textIndex] : ''),
         charPattern:
-          currentStep.metadata?.char_pat ??
-          (currentStep.pattern_index < pattern.length ? pattern[currentStep.pattern_index] : ''),
-        isMatch: currentStep.comparison_result,
-        textIndex: currentStep.text_index,
-        patternIndex: currentStep.pattern_index,
+          currentStep.patternChar ??
+          (currentStep.patternIndex < pattern.length ? pattern[currentStep.patternIndex] : ''),
+        isMatch: currentStep.matched,
+        textIndex: currentStep.textIndex,
+        patternIndex: currentStep.patternIndex,
         action: currentStep.action,
         description: currentStep.description,
       }
@@ -163,8 +164,8 @@ export const VisualizationProvider: React.FC<VisualizationProviderProps> = ({ ch
   const loadExecution = useCallback(
     (result: AlgorithmExecutionResult, srcText: string, srcPattern: string) => {
       clearPlaybackTimer();
-      const loadedSteps = result.steps || [];
-      setExecutionResult(result);
+      const loadedSteps = normalizeTelemetrySteps(result.steps || [], srcText, srcPattern);
+      setExecutionResult({ ...result, steps: loadedSteps });
       setSteps(loadedSteps);
       setCumulativeMatches(buildCumulativeMatchIndices(loadedSteps, srcPattern.length));
       setCumulativeMetrics(buildCumulativeMetrics(loadedSteps, result.algorithm));

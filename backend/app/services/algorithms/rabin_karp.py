@@ -82,6 +82,8 @@ def rabin_karp_search(
                 "hash_base": base,
                 "hash_modulus": modulus,
             },
+            text=text,
+            pattern=pattern,
         )
 
     # Edge Case 2: Pattern longer than text
@@ -108,6 +110,8 @@ def rabin_karp_search(
                 "hash_base": base,
                 "hash_modulus": modulus,
             },
+            text=text,
+            pattern=pattern,
         )
 
     # Precomputation: Calculate h_multiplier = (base^(m-1)) % modulus
@@ -281,4 +285,6 @@ def rabin_karp_search(
             "hash_base": base,
             "hash_modulus": modulus,
         },
+        text=text,
+        pattern=pattern,
     )

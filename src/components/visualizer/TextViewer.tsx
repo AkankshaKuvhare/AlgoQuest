@@ -22,15 +22,17 @@ export const TextViewer: React.FC = () => {
     );
   }
 
-  // Prefer explicit alignment metadata from backend steps; fall back to text_index - pattern_index
-  const activeShift = (() => {
-    if (!currentStep) return 0;
-    const meta = currentStep.metadata;
-    if (typeof meta?.shift === 'number') return meta.shift;
-    if (typeof meta?.to_shift === 'number') return meta.to_shift;
-    if (typeof meta?.match_index === 'number') return meta.match_index;
-    return currentStep.text_index - currentStep.pattern_index;
-  })();
+  // Unified alignment window directly from telemetry schema
+  const windowStart =
+    currentStep?.windowStart !== null && currentStep?.windowStart !== undefined
+      ? currentStep.windowStart
+      : currentStep
+      ? currentStep.textIndex - currentStep.patternIndex
+      : 0;
+  const windowEnd =
+    currentStep?.windowEnd !== null && currentStep?.windowEnd !== undefined
+      ? currentStep.windowEnd
+      : windowStart + patternLength - 1;
 
   return (
     <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-md space-y-3">
@@ -75,15 +77,16 @@ export const TextViewer: React.FC = () => {
           {text.split('').map((char, idx) => {
             let colorClasses = 'text-slate-400 bg-slate-900/60 border-slate-800'; // Default Gray / Unvisited
 
-            const isCurrentTextIdx = currentStep?.text_index === idx;
-            const isInActiveWindow = idx >= activeShift && idx < activeShift + patternLength;
+            const isCurrentTextIdx = currentStep?.textIndex === idx;
+            const isInActiveWindow =
+              patternLength > 0 && idx >= windowStart && idx <= windowEnd;
             const isMatchFoundAtIdx = confirmedMatchIndices.has(idx);
 
             if (isCurrentTextIdx) {
-              if (currentStep?.comparison_result === true) {
+              if (currentStep?.matched === true) {
                 // Green: Successful comparison
                 colorClasses = 'text-emerald-300 bg-emerald-950/80 border-emerald-500 shadow-lg shadow-emerald-500/20 ring-2 ring-emerald-500';
-              } else if (currentStep?.comparison_result === false) {
+              } else if (currentStep?.matched === false) {
                 // Red: Mismatch
                 colorClasses = 'text-rose-300 bg-rose-950/80 border-rose-500 shadow-lg shadow-rose-500/20 ring-2 ring-rose-500';
               } else {
@@ -95,7 +98,7 @@ export const TextViewer: React.FC = () => {
               colorClasses = 'text-amber-300 bg-amber-950/30 border-amber-500/60 ring-1 ring-amber-500/40';
             } else if (isMatchFoundAtIdx) {
               colorClasses = 'text-emerald-400 bg-emerald-950/40 border-emerald-600/60';
-            } else if (currentStep && idx < currentStep.text_index) {
+            } else if (currentStep && idx < currentStep.textIndex) {
               colorClasses = 'text-slate-500 bg-slate-900/40 border-slate-800/60';
             }
 

@@ -182,9 +182,9 @@ export const AlgorithmRaceCard: React.FC<AlgorithmRaceCardProps> = ({
         </span>
         <span
           className={`shrink-0 px-2 py-0.5 rounded text-[10px] font-semibold border ${
-            currentStep?.comparison_result === true
+            currentStep?.matched === true
               ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-              : currentStep?.comparison_result === false
+              : currentStep?.matched === false
               ? 'bg-rose-500/10 text-rose-400 border-rose-500/30'
               : 'bg-slate-800 text-slate-300 border-slate-700'
           }`}
