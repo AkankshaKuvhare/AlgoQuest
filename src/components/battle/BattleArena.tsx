@@ -1,0 +1,119 @@
+import React from 'react';
+import { useBattleStore } from '../../store/battleStore';
+import { AlgorithmRaceCard } from './AlgorithmRaceCard';
+import { WinnerBanner } from './WinnerBanner';
+import { BattleMetrics } from './BattleMetrics';
+import { BattleTimeline } from './BattleTimeline';
+import { AlgorithmCoach } from '../explanations';
+import { Swords } from 'lucide-react';
+
+export const BattleArena: React.FC = () => {
+  const {
+    algorithmResults,
+    isLoading,
+    selectedBattleAlgorithm,
+    currentBattleStep,
+    explanationLevel,
+    setExplanationLevel,
+  } = useBattleStore();
+
+  const hasResults = !!algorithmResults.naive;
+
+  const algoDisplayNames: Record<string, string> = {
+    naive: 'Naive Search',
+    kmp: 'Knuth-Morris-Pratt (KMP)',
+    rabin_karp: 'Rabin-Karp',
+    boyer_moore: 'Boyer-Moore',
+  };
+
+  const selectedResult = algorithmResults[selectedBattleAlgorithm];
+  const selectedStepIdx = currentBattleStep[selectedBattleAlgorithm] ?? 0;
+  const selectedStep =
+    selectedResult && selectedResult.steps.length > 0
+      ? selectedResult.steps[Math.min(selectedStepIdx, selectedResult.steps.length - 1)]
+      : null;
+
+  if (isLoading) {
+    return (
+      <div className="p-16 rounded-2xl bg-slate-900/60 border border-slate-800 text-center space-y-4">
+        <div className="w-12 h-12 rounded-xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center mx-auto animate-spin">
+          <Swords className="w-6 h-6" />
+        </div>
+        <h3 className="text-lg font-bold text-white">Launching 4 Algorithm Engines...</h3>
+        <p className="text-sm text-slate-400 max-w-md mx-auto">
+          Executing Naive, KMP, Rabin-Karp, and Boyer-Moore concurrently on the backend.
+        </p>
+      </div>
+    );
+  }
+
+  if (!hasResults) {
+    return (
+      <div className="p-16 rounded-2xl bg-slate-900/40 border border-dashed border-slate-800 text-center space-y-3">
+        <div className="w-12 h-12 rounded-xl bg-slate-800 text-slate-500 flex items-center justify-center mx-auto">
+          <Swords className="w-6 h-6" />
+        </div>
+        <h3 className="text-base font-semibold text-slate-300">
+          Battle Arena Ready
+        </h3>
+        <p className="text-xs text-slate-500 max-w-md mx-auto">
+          Enter text and pattern above, then click &ldquo;START BATTLE&rdquo; to launch the four-way race.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* 1. Winner Celebration Banner (if battle completed) */}
+      <WinnerBanner />
+
+      {/* 2. Four Algorithm Race Cards Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <AlgorithmRaceCard
+          algoKey="naive"
+          displayName="Naive Search"
+          badge="Brute Force"
+          accentColor="slate"
+        />
+        <AlgorithmRaceCard
+          algoKey="kmp"
+          displayName="Knuth-Morris-Pratt"
+          badge="LPS Table"
+          accentColor="indigo"
+        />
+        <AlgorithmRaceCard
+          algoKey="rabin_karp"
+          displayName="Rabin-Karp"
+          badge="Rolling Hash"
+          accentColor="cyan"
+        />
+        <AlgorithmRaceCard
+          algoKey="boyer_moore"
+          displayName="Boyer-Moore"
+          badge="Bad Character"
+          accentColor="amber"
+        />
+      </div>
+
+      {/* 3. Global Synchronized Battle Timeline */}
+      <BattleTimeline />
+
+      {/* 4. Live Algorithm Coach for Focused Algorithm Card */}
+      {selectedResult && (
+        <AlgorithmCoach
+          algorithm={algoDisplayNames[selectedBattleAlgorithm] || selectedBattleAlgorithm}
+          step={selectedStep}
+          level={explanationLevel}
+          onLevelChange={setExplanationLevel}
+          stepIndex={selectedStepIdx}
+          totalSteps={selectedResult.steps.length}
+          title={`Battle Coach: ${algoDisplayNames[selectedBattleAlgorithm] || selectedBattleAlgorithm}`}
+        />
+      )}
+
+      {/* 5. Comparative Scorecard & Telemetry Metrics */}
+      <BattleMetrics />
+    </div>
+  );
+};

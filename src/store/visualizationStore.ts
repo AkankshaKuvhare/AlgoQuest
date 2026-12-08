@@ -1,0 +1,268 @@
+import React, { createContext, useContext, useState, useEffect, useRef, useCallback, ReactNode } from 'react';
+import { AlgorithmExecutionResult, AlgorithmStep, ComparisonState, ExplanationLevel } from '../types';
+import { algorithmService } from '../services/algorithmService';
+
+export interface VisualizationState {
+  executionResult: AlgorithmExecutionResult | null;
+  steps: AlgorithmStep[];
+  currentStepIndex: number;
+  isPlaying: boolean;
+  playbackSpeed: number; // 0.25, 0.5, 1, 2, 4, 8
+  selectedAlgorithm: string;
+  currentComparison: ComparisonState | null;
+  animationFinished: boolean;
+  text: string;
+  pattern: string;
+  isLoading: boolean;
+  error: string | null;
+  explanationLevel: ExplanationLevel;
+}
+
+export interface VisualizationContextType extends VisualizationState {
+  loadExecution: (result: AlgorithmExecutionResult, text: string, pattern: string) => void;
+  play: () => void;
+  pause: () => void;
+  reset: () => void;
+  nextStep: () => void;
+  previousStep: () => void;
+  jumpToStep: (index: number) => void;
+  setSpeed: (speed: number) => void;
+  setAlgorithm: (algorithm: string) => void;
+  setExplanationLevel: (level: ExplanationLevel) => void;
+  runAndLoad: (text: string, pattern: string, algorithm: string) => Promise<void>;
+  currentStep: AlgorithmStep | null;
+}
+
+const BASE_STEP_DURATION_MS = 800;
+
+const VisualizationContext = createContext<VisualizationContextType | undefined>(undefined);
+
+export interface VisualizationProviderProps {
+  children: ReactNode;
+}
+
+export const VisualizationProvider: React.FC<VisualizationProviderProps> = ({ children }) => {
+  const [executionResult, setExecutionResult] = useState<AlgorithmExecutionResult | null>(null);
+  const [steps, setSteps] = useState<AlgorithmStep[]>([]);
+  const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [playbackSpeed, setPlaybackSpeed] = useState<number>(1);
+  const [selectedAlgorithm, setSelectedAlgorithm] = useState<string>('KMP');
+  const [animationFinished, setAnimationFinished] = useState<boolean>(false);
+  const [text, setText] = useState<string>('');
+  const [pattern, setPattern] = useState<string>('');
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const [explanationLevel, setExplanationLevel] = useState<ExplanationLevel>('intermediate');
+
+  // Ref to hold the active timer ID
+  const timerRef = useRef<number | null>(null);
+
+  // Calculate current comparison state dynamically based on active step
+  const currentStep: AlgorithmStep | null =
+    steps.length > 0 && currentStepIndex >= 0 && currentStepIndex < steps.length
+      ? steps[currentStepIndex]
+      : null;
+
+  const currentComparison: ComparisonState | null = currentStep
+    ? {
+        charText:
+          currentStep.metadata?.char_text ??
+          (currentStep.text_index < text.length ? text[currentStep.text_index] : ''),
+        charPattern:
+          currentStep.metadata?.char_pat ??
+          (currentStep.pattern_index < pattern.length ? pattern[currentStep.pattern_index] : ''),
+        isMatch: currentStep.comparison_result,
+        textIndex: currentStep.text_index,
+        patternIndex: currentStep.pattern_index,
+        action: currentStep.action,
+        description: currentStep.description,
+      }
+    : null;
+
+  // Cleanup timer helper
+  const clearPlaybackTimer = useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  const pause = useCallback(() => {
+    clearPlaybackTimer();
+    setIsPlaying(false);
+  }, [clearPlaybackTimer]);
+
+  const play = useCallback(() => {
+    if (steps.length === 0) return;
+
+    if (animationFinished || currentStepIndex >= steps.length - 1) {
+      setCurrentStepIndex(0);
+      setAnimationFinished(false);
+    }
+    setIsPlaying(true);
+  }, [steps.length, animationFinished, currentStepIndex]);
+
+  const reset = useCallback(() => {
+    clearPlaybackTimer();
+    setIsPlaying(false);
+    setCurrentStepIndex(0);
+    setAnimationFinished(false);
+  }, [clearPlaybackTimer]);
+
+  const nextStep = useCallback(() => {
+    if (steps.length === 0) return;
+    setCurrentStepIndex((prev) => {
+      const nextIdx = prev + 1;
+      if (nextIdx >= steps.length) {
+        setIsPlaying(false);
+        setAnimationFinished(true);
+        return prev;
+      }
+      return nextIdx;
+    });
+  }, [steps.length]);
+
+  const previousStep = useCallback(() => {
+    if (steps.length === 0) return;
+    clearPlaybackTimer();
+    setIsPlaying(false);
+    setAnimationFinished(false);
+    setCurrentStepIndex((prev) => Math.max(0, prev - 1));
+  }, [clearPlaybackTimer, steps.length]);
+
+  const jumpToStep = useCallback(
+    (index: number) => {
+      if (steps.length === 0) return;
+      clearPlaybackTimer();
+      setIsPlaying(false);
+      const clampedIndex = Math.max(0, Math.min(steps.length - 1, index));
+      setCurrentStepIndex(clampedIndex);
+      setAnimationFinished(clampedIndex >= steps.length - 1);
+    },
+    [clearPlaybackTimer, steps.length]
+  );
+
+  const setSpeed = useCallback((speed: number) => {
+    setPlaybackSpeed(speed);
+  }, []);
+
+  const setAlgorithm = useCallback((algo: string) => {
+    setSelectedAlgorithm(algo);
+  }, []);
+
+  const loadExecution = useCallback(
+    (result: AlgorithmExecutionResult, srcText: string, srcPattern: string) => {
+      clearPlaybackTimer();
+      setExecutionResult(result);
+      setSteps(result.steps || []);
+      setCurrentStepIndex(0);
+      setIsPlaying(false);
+      setAnimationFinished(false);
+      setText(srcText);
+      setPattern(srcPattern);
+      setSelectedAlgorithm(result.algorithm);
+      setError(null);
+    },
+    [clearPlaybackTimer]
+  );
+
+  const runAndLoad = useCallback(
+    async (srcText: string, srcPattern: string, algo: string) => {
+      setIsLoading(true);
+      setError(null);
+      clearPlaybackTimer();
+
+      try {
+        const result = await algorithmService.runAlgorithm({
+          text: srcText,
+          pattern: srcPattern,
+          algorithm: algo,
+        });
+        loadExecution(result, srcText, srcPattern);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Execution failed');
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [clearPlaybackTimer, loadExecution]
+  );
+
+  // Playback loop effect
+  useEffect(() => {
+    if (!isPlaying) {
+      clearPlaybackTimer();
+      return;
+    }
+
+    if (currentStepIndex >= steps.length - 1) {
+      setIsPlaying(false);
+      setAnimationFinished(true);
+      clearPlaybackTimer();
+      return;
+    }
+
+    const intervalMs = Math.max(20, Math.round(BASE_STEP_DURATION_MS / playbackSpeed));
+
+    timerRef.current = window.setTimeout(() => {
+      setCurrentStepIndex((prev) => {
+        const nextIdx = prev + 1;
+        if (nextIdx >= steps.length - 1) {
+          setIsPlaying(false);
+          setAnimationFinished(true);
+        }
+        return nextIdx;
+      });
+    }, intervalMs);
+
+    return () => {
+      clearPlaybackTimer();
+    };
+  }, [isPlaying, currentStepIndex, steps.length, playbackSpeed, clearPlaybackTimer]);
+
+  // Clean unmount
+  useEffect(() => {
+    return () => {
+      clearPlaybackTimer();
+    };
+  }, [clearPlaybackTimer]);
+
+  const value: VisualizationContextType = {
+    executionResult,
+    steps,
+    currentStepIndex,
+    isPlaying,
+    playbackSpeed,
+    selectedAlgorithm,
+    currentComparison,
+    animationFinished,
+    text,
+    pattern,
+    isLoading,
+    error,
+    explanationLevel,
+    currentStep,
+    loadExecution,
+    play,
+    pause,
+    reset,
+    nextStep,
+    previousStep,
+    jumpToStep,
+    setSpeed,
+    setAlgorithm,
+    setExplanationLevel,
+    runAndLoad,
+  };
+
+  return React.createElement(VisualizationContext.Provider, { value }, children);
+};
+
+export const useVisualizationStore = (): VisualizationContextType => {
+  const context = useContext(VisualizationContext);
+  if (!context) {
+    throw new Error('useVisualizationStore must be used within a VisualizationProvider');
+  }
+  return context;
+};
