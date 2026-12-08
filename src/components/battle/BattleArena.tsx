@@ -2,6 +2,7 @@ import React from 'react';
 import { useBattleStore } from '../../store/battleStore';
 import { AlgorithmRaceCard } from './AlgorithmRaceCard';
 import { WinnerBanner } from './WinnerBanner';
+import { BattleInsights } from './BattleInsights';
 import { BattleMetrics } from './BattleMetrics';
 import { BattleTimeline } from './BattleTimeline';
 import { AlgorithmCoach } from '../explanations';
@@ -68,6 +69,9 @@ export const BattleArena: React.FC = () => {
     <div className="space-y-6">
       {/* 1. Winner Celebration Banner (if battle completed) */}
       <WinnerBanner />
+
+      {/* 1b. Post-Battle Educational Insights (if battle completed) */}
+      <BattleInsights />
 
       {/* 2. Four Algorithm Race Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
