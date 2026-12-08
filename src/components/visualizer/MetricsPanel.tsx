@@ -1,48 +1,22 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { useVisualizationStore } from '../../store/visualizationStore';
 import { Cpu, Clock, BarChart3, Shuffle, Target, Layers } from 'lucide-react';
 
 export const MetricsPanel: React.FC = () => {
-  const { executionResult, steps, currentStepIndex } = useVisualizationStore();
+  const { executionResult, steps, currentStepIndex, cumulativeMetrics } = useVisualizationStore();
 
-  // Compute live metrics up to current step
-  const liveMetrics = useMemo(() => {
-    if (!executionResult || steps.length === 0) {
-      return {
-        comparisons: 0,
-        shifts: 0,
-        matchesFound: 0,
-      };
-    }
-
-    let comps = 0;
-    let shfs = 0;
-    const matchesFoundSet = new Set<number>();
-
-    for (let idx = 0; idx <= currentStepIndex && idx < steps.length; idx++) {
-      const step = steps[idx];
-      if (step.comparison_result !== null) {
-        comps++;
-      }
-      if (
-        step.action.includes('shift') ||
-        step.action === 'advance_text' ||
-        step.action === 'lps_shift' ||
-        step.action === 'align_window'
-      ) {
-        shfs++;
-      }
-      if (step.action === 'match_found' && step.metadata?.match_index !== undefined) {
-        matchesFoundSet.add(step.metadata.match_index);
-      }
-    }
-
-    return {
-      comparisons: comps,
-      shifts: shfs,
-      matchesFound: matchesFoundSet.size,
-    };
-  }, [executionResult, steps, currentStepIndex]);
+  // O(1) lookup from cumulative telemetry cache generated once on load
+  const liveMetrics =
+    executionResult &&
+    steps.length > 0 &&
+    currentStepIndex >= 0 &&
+    currentStepIndex < cumulativeMetrics.length
+      ? cumulativeMetrics[currentStepIndex]
+      : {
+          comparisons: 0,
+          shifts: 0,
+          matchesFound: 0,
+        };
 
   if (!executionResult) {
     return (

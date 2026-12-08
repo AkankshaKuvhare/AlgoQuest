@@ -1,10 +1,17 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback, ReactNode } from 'react';
 import { AlgorithmExecutionResult, AlgorithmStep, ComparisonState, ExplanationLevel } from '../types';
 import { algorithmService } from '../services/algorithmService';
+import {
+  LiveMetrics,
+  buildCumulativeMatchIndices,
+  buildCumulativeMetrics,
+} from '../utils/telemetry';
 
 export interface VisualizationState {
   executionResult: AlgorithmExecutionResult | null;
   steps: AlgorithmStep[];
+  cumulativeMatches: ReadonlySet<number>[];
+  cumulativeMetrics: LiveMetrics[];
   currentStepIndex: number;
   isPlaying: boolean;
   playbackSpeed: number; // 0.25, 0.5, 1, 2, 4, 8
@@ -44,6 +51,8 @@ export interface VisualizationProviderProps {
 export const VisualizationProvider: React.FC<VisualizationProviderProps> = ({ children }) => {
   const [executionResult, setExecutionResult] = useState<AlgorithmExecutionResult | null>(null);
   const [steps, setSteps] = useState<AlgorithmStep[]>([]);
+  const [cumulativeMatches, setCumulativeMatches] = useState<ReadonlySet<number>[]>([]);
+  const [cumulativeMetrics, setCumulativeMetrics] = useState<LiveMetrics[]>([]);
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(1);
@@ -154,8 +163,11 @@ export const VisualizationProvider: React.FC<VisualizationProviderProps> = ({ ch
   const loadExecution = useCallback(
     (result: AlgorithmExecutionResult, srcText: string, srcPattern: string) => {
       clearPlaybackTimer();
+      const loadedSteps = result.steps || [];
       setExecutionResult(result);
-      setSteps(result.steps || []);
+      setSteps(loadedSteps);
+      setCumulativeMatches(buildCumulativeMatchIndices(loadedSteps, srcPattern.length));
+      setCumulativeMetrics(buildCumulativeMetrics(loadedSteps, result.algorithm));
       setCurrentStepIndex(0);
       setIsPlaying(false);
       setAnimationFinished(false);
@@ -231,6 +243,8 @@ export const VisualizationProvider: React.FC<VisualizationProviderProps> = ({ ch
   const value: VisualizationContextType = {
     executionResult,
     steps,
+    cumulativeMatches,
+    cumulativeMetrics,
     currentStepIndex,
     isPlaying,
     playbackSpeed,

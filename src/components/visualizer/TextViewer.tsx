@@ -1,31 +1,18 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { useVisualizationStore } from '../../store/visualizationStore';
 
+const EMPTY_MATCH_SET: ReadonlySet<number> = new Set();
+
 export const TextViewer: React.FC = () => {
-  const { text, pattern, currentStep, steps, currentStepIndex } = useVisualizationStore();
+  const { text, pattern, currentStep, cumulativeMatches, currentStepIndex } = useVisualizationStore();
 
   const patternLength = pattern.length;
 
-  // Compute all matched text indices cumulatively from step 0 up to currentStepIndex
-  const confirmedMatchIndices = useMemo(() => {
-    const matchedChars = new Set<number>();
-    if (!steps || steps.length === 0 || !currentStep) return matchedChars;
-
-    for (let i = 0; i <= currentStepIndex && i < steps.length; i++) {
-      const step = steps[i];
-      if (step.action === 'match_found') {
-        const matchStart =
-          typeof step.metadata?.match_index === 'number'
-            ? step.metadata.match_index
-            : step.text_index;
-
-        for (let offset = 0; offset < patternLength; offset++) {
-          matchedChars.add(matchStart + offset);
-        }
-      }
-    }
-    return matchedChars;
-  }, [steps, currentStep, currentStepIndex, patternLength]);
+  // O(1) lookup of cumulative confirmed match indices generated once when execution data loaded
+  const confirmedMatchIndices =
+    currentStep && currentStepIndex >= 0 && currentStepIndex < cumulativeMatches.length
+      ? cumulativeMatches[currentStepIndex]
+      : EMPTY_MATCH_SET;
 
   if (!text) {
     return (

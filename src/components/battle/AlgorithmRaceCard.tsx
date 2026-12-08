@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useBattleStore } from '../../store/battleStore';
 import { BattleAlgorithmKey } from '../../types';
+import { buildCumulativeMetrics } from '../../utils/telemetry';
 import {
   Trophy,
   Crown,
@@ -41,6 +42,11 @@ export const AlgorithmRaceCard: React.FC<AlgorithmRaceCardProps> = ({
   const isCompleted = completedAlgorithms[algoKey] ?? false;
   const isWinner = winner?.key === algoKey;
 
+  const cumulativeMetrics = useMemo(
+    () => buildCumulativeMetrics(result?.steps ?? [], result?.algorithm),
+    [result]
+  );
+
   if (!result) {
     return (
       <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 flex flex-col justify-between space-y-4">
@@ -63,28 +69,13 @@ export const AlgorithmRaceCard: React.FC<AlgorithmRaceCardProps> = ({
   const progressPercent = totalSteps > 0 ? Math.min(100, Math.round((currentStepNum / totalSteps) * 100)) : 0;
   const currentStep = result.steps[stepIdx];
 
-  // Calculate live comparisons and shifts up to current step
-  let liveComparisons = 0;
-  let liveShifts = 0;
-  const liveMatches = new Set<number>();
-
-  for (let i = 0; i <= stepIdx && i < totalSteps; i++) {
-    const s = result.steps[i];
-    if (s.comparison_result !== null) {
-      liveComparisons++;
-    }
-    if (
-      s.action.includes('shift') ||
-      s.action === 'advance_text' ||
-      s.action === 'lps_shift' ||
-      s.action === 'align_window'
-    ) {
-      liveShifts++;
-    }
-    if (s.action === 'match_found' && s.metadata?.match_index !== undefined) {
-      liveMatches.add(s.metadata.match_index);
-    }
-  }
+  const liveMetrics =
+    totalSteps > 0 && stepIdx >= 0 && stepIdx < cumulativeMetrics.length
+      ? cumulativeMetrics[stepIdx]
+      : { comparisons: 0, shifts: 0, matchesFound: 0 };
+  const liveComparisons = liveMetrics.comparisons;
+  const liveShifts = liveMetrics.shifts;
+  const liveMatchesCount = liveMetrics.matchesFound;
 
   // Status computation
   let statusBadge = (
@@ -235,7 +226,7 @@ export const AlgorithmRaceCard: React.FC<AlgorithmRaceCardProps> = ({
             <span>Matches</span>
           </div>
           <div className="text-sm font-bold text-rose-400">
-            {liveMatches.size}{' '}
+            {liveMatchesCount}{' '}
             <span className="text-[10px] text-slate-500 font-normal">/ {result.matches.length}</span>
           </div>
         </div>
