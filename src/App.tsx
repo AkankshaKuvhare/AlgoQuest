@@ -8,6 +8,7 @@ import { Register } from './pages/Register';
 import { Dashboard } from './pages/Dashboard';
 import { BattleArenaPage } from './pages/BattleArena';
 import { ComplexityLab } from './pages/ComplexityLab';
+import { AlgorithmTheory } from './pages/AlgorithmTheory';
 import { Profile } from './pages/Profile';
 import { Leaderboard } from './pages/Leaderboard';
 
@@ -23,6 +24,7 @@ export const App: React.FC = () => {
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="battle" element={<BattleArenaPage />} />
             <Route path="complexity-lab" element={<ComplexityLab />} />
+            <Route path="algorithm-theory" element={<AlgorithmTheory />} />
             <Route path="profile" element={<Profile />} />
             <Route path="leaderboard" element={<Leaderboard />} />
             <Route path="*" element={<Navigate to="/" replace />} />
