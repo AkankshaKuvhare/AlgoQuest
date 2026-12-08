@@ -1,6 +1,6 @@
 import React from 'react';
 import { AlgorithmStep, ExplanationLevel } from '../../types';
-import { useVisualizationStore } from '../../store/visualizationStore';
+import { useOptionalVisualizationStore } from '../../store/visualizationStore';
 import { explanationService } from '../../services/explanationService';
 import { ExplanationLevelSelector } from './ExplanationLevelSelector';
 import { ExplanationCard } from './ExplanationCard';
@@ -29,15 +29,15 @@ export const AlgorithmCoach: React.FC<AlgorithmCoachProps> = ({
   title = 'Algorithm Coach',
   className = '',
 }) => {
-  // Access visualization store as default provider
-  const vizStore = useVisualizationStore();
+  // Access visualization store optionally so prop-driven usage (e.g., BattleArena) works without VisualizationProvider
+  const vizStore = useOptionalVisualizationStore();
 
-  const activeAlgorithm = propAlgorithm ?? vizStore.selectedAlgorithm;
-  const activeStep = propStep !== undefined ? propStep : vizStore.currentStep;
-  const activeLevel = propLevel ?? vizStore.explanationLevel;
-  const handleLevelChange = propOnLevelChange ?? vizStore.setExplanationLevel;
-  const activeStepIndex = propStepIndex ?? vizStore.currentStepIndex;
-  const activeTotalSteps = propTotalSteps ?? vizStore.steps.length;
+  const activeAlgorithm = propAlgorithm ?? vizStore?.selectedAlgorithm ?? 'Algorithm';
+  const activeStep = propStep !== undefined ? propStep : (vizStore?.currentStep ?? null);
+  const activeLevel = propLevel ?? vizStore?.explanationLevel ?? 'intermediate';
+  const handleLevelChange = propOnLevelChange ?? vizStore?.setExplanationLevel ?? (() => {});
+  const activeStepIndex = propStepIndex ?? vizStore?.currentStepIndex ?? 0;
+  const activeTotalSteps = propTotalSteps ?? vizStore?.steps.length ?? 0;
 
   const explanation = explanationService.getStepExplanation(
     activeAlgorithm,

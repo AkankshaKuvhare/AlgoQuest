@@ -330,6 +330,10 @@ export const VisualizationProvider: React.FC<VisualizationProviderProps> = ({ ch
   return React.createElement(VisualizationContext.Provider, { value }, children);
 };
 
+export const useOptionalVisualizationStore = (): VisualizationContextType | undefined => {
+  return useContext(VisualizationContext);
+};
+
 export const useVisualizationStore = (): VisualizationContextType => {
   const context = useContext(VisualizationContext);
   if (!context) {
