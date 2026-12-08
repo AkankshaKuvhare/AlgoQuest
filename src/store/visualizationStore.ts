@@ -1,4 +1,13 @@
-import React, { createContext, useContext, useState, useEffect, useRef, useCallback, ReactNode } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+  useMemo,
+  ReactNode,
+} from 'react';
 import { AlgorithmExecutionResult, AlgorithmStep, ComparisonState, ExplanationLevel } from '../types';
 import { algorithmService } from '../services/algorithmService';
 import {
@@ -65,8 +74,9 @@ export const VisualizationProvider: React.FC<VisualizationProviderProps> = ({ ch
   const [error, setError] = useState<string | null>(null);
   const [explanationLevel, setExplanationLevel] = useState<ExplanationLevel>('intermediate');
 
-  // Ref to hold the active timer ID
+  // Ref to hold the active timer ID and latest async request version
   const timerRef = useRef<number | null>(null);
+  const runRequestIdRef = useRef<number>(0);
 
   // Calculate current comparison state dynamically based on active step
   const currentStep: AlgorithmStep | null =
@@ -74,21 +84,27 @@ export const VisualizationProvider: React.FC<VisualizationProviderProps> = ({ ch
       ? steps[currentStepIndex]
       : null;
 
-  const currentComparison: ComparisonState | null = currentStep
-    ? {
-        charText:
-          currentStep.textChar ??
-          (currentStep.textIndex < text.length ? text[currentStep.textIndex] : ''),
-        charPattern:
-          currentStep.patternChar ??
-          (currentStep.patternIndex < pattern.length ? pattern[currentStep.patternIndex] : ''),
-        isMatch: currentStep.matched,
-        textIndex: currentStep.textIndex,
-        patternIndex: currentStep.patternIndex,
-        action: currentStep.action,
-        description: currentStep.description,
-      }
-    : null;
+  const currentComparison: ComparisonState | null = useMemo(
+    () =>
+      currentStep
+        ? {
+            charText:
+              currentStep.textChar ??
+              (currentStep.textIndex < text.length ? text[currentStep.textIndex] : ''),
+            charPattern:
+              currentStep.patternChar ??
+              (currentStep.patternIndex < pattern.length
+                ? pattern[currentStep.patternIndex]
+                : ''),
+            isMatch: currentStep.matched,
+            textIndex: currentStep.textIndex,
+            patternIndex: currentStep.patternIndex,
+            action: currentStep.action,
+            description: currentStep.description,
+          }
+        : null,
+    [currentStep, text, pattern]
+  );
 
   // Cleanup timer helper
   const clearPlaybackTimer = useCallback(() => {
@@ -122,16 +138,10 @@ export const VisualizationProvider: React.FC<VisualizationProviderProps> = ({ ch
 
   const nextStep = useCallback(() => {
     if (steps.length === 0) return;
-    setCurrentStepIndex((prev) => {
-      const nextIdx = prev + 1;
-      if (nextIdx >= steps.length) {
-        setIsPlaying(false);
-        setAnimationFinished(true);
-        return prev;
-      }
-      return nextIdx;
-    });
-  }, [steps.length]);
+    clearPlaybackTimer();
+    setIsPlaying(false);
+    setCurrentStepIndex((prev) => Math.min(steps.length - 1, prev + 1));
+  }, [clearPlaybackTimer, steps.length]);
 
   const previousStep = useCallback(() => {
     if (steps.length === 0) return;
@@ -182,9 +192,11 @@ export const VisualizationProvider: React.FC<VisualizationProviderProps> = ({ ch
 
   const runAndLoad = useCallback(
     async (srcText: string, srcPattern: string, algo: string) => {
+      const requestId = ++runRequestIdRef.current;
       setIsLoading(true);
       setError(null);
       clearPlaybackTimer();
+      setIsPlaying(false);
 
       try {
         const result = await algorithmService.runAlgorithm({
@@ -192,84 +204,128 @@ export const VisualizationProvider: React.FC<VisualizationProviderProps> = ({ ch
           pattern: srcPattern,
           algorithm: algo,
         });
+        if (runRequestIdRef.current !== requestId) {
+          return;
+        }
         loadExecution(result, srcText, srcPattern);
       } catch (err) {
+        if (runRequestIdRef.current !== requestId) {
+          return;
+        }
         setError(err instanceof Error ? err.message : 'Execution failed');
       } finally {
-        setIsLoading(false);
+        if (runRequestIdRef.current === requestId) {
+          setIsLoading(false);
+        }
       }
     },
     [clearPlaybackTimer, loadExecution]
   );
 
-  // Playback loop effect
+  // Playback loop effect (pure step increment; completion handled separately)
   useEffect(() => {
-    if (!isPlaying) {
-      clearPlaybackTimer();
-      return;
-    }
+    clearPlaybackTimer();
 
-    if (currentStepIndex >= steps.length - 1) {
-      setIsPlaying(false);
-      setAnimationFinished(true);
-      clearPlaybackTimer();
+    if (!isPlaying || steps.length === 0 || currentStepIndex >= steps.length - 1) {
       return;
     }
 
     const intervalMs = Math.max(20, Math.round(BASE_STEP_DURATION_MS / playbackSpeed));
 
     timerRef.current = window.setTimeout(() => {
-      setCurrentStepIndex((prev) => {
-        const nextIdx = prev + 1;
-        if (nextIdx >= steps.length - 1) {
-          setIsPlaying(false);
-          setAnimationFinished(true);
-        }
-        return nextIdx;
-      });
+      timerRef.current = null;
+      setCurrentStepIndex((prev) => Math.min(steps.length - 1, prev + 1));
     }, intervalMs);
 
-    return () => {
-      clearPlaybackTimer();
-    };
+    return clearPlaybackTimer;
   }, [isPlaying, currentStepIndex, steps.length, playbackSpeed, clearPlaybackTimer]);
 
-  // Clean unmount
+  // Keep playback completion state synchronized with currentStepIndex
+  useEffect(() => {
+    if (steps.length === 0) {
+      setAnimationFinished(false);
+      return;
+    }
+
+    if (currentStepIndex >= steps.length - 1) {
+      if (isPlaying) {
+        clearPlaybackTimer();
+        setIsPlaying(false);
+      }
+      setAnimationFinished(true);
+    } else {
+      setAnimationFinished(false);
+    }
+  }, [currentStepIndex, steps.length, isPlaying, clearPlaybackTimer]);
+
+  // Clean unmount: cancel timer and invalidate any in-flight runAndLoad request
   useEffect(() => {
     return () => {
+      runRequestIdRef.current++;
       clearPlaybackTimer();
     };
   }, [clearPlaybackTimer]);
 
-  const value: VisualizationContextType = {
-    executionResult,
-    steps,
-    cumulativeMatches,
-    cumulativeMetrics,
-    currentStepIndex,
-    isPlaying,
-    playbackSpeed,
-    selectedAlgorithm,
-    currentComparison,
-    animationFinished,
-    text,
-    pattern,
-    isLoading,
-    error,
-    explanationLevel,
-    currentStep,
-    loadExecution,
-    play,
-    pause,
-    reset,
-    nextStep,
-    previousStep,
-    jumpToStep,
-    setSpeed,
-    setAlgorithm,
-    setExplanationLevel,
-    runAndLoad,
-  };
+  const value: VisualizationContextType = useMemo(
+    () => ({
+      executionResult,
+      steps,
+      cumulativeMatches,
+      cumulativeMetrics,
+      currentStepIndex,
+      isPlaying,
+      playbackSpeed,
+      selectedAlgorithm,
+      currentComparison,
+      animationFinished,
+      text,
+      pattern,
+      isLoading,
+      error,
+      explanationLevel,
+      currentStep,
+      loadExecution,
+      play,
+      pause,
+      reset,
+      nextStep,
+      previousStep,
+      jumpToStep,
+      setSpeed,
+      setAlgorithm,
+      setExplanationLevel,
+      runAndLoad,
+    }),
+    [
+      executionResult,
+      steps,
+      cumulativeMatches,
+      cumulativeMetrics,
+      currentStepIndex,
+      isPlaying,
+      playbackSpeed,
+      selectedAlgorithm,
+      currentComparison,
+      animationFinished,
+      text,
+      pattern,
+      isLoading,
+      error,
+      explanationLevel,
+      currentStep,
+      loadExecution,
+      play,
+      pause,
+      reset,
+      nextStep,
+      previousStep,
+      jumpToStep,
+      setSpeed,
+      setAlgorithm,
+      setExplanationLevel,
+      runAndLoad,
+    ]
+  );
 
   return React.createElement(VisualizationContext.Provider, { value }, children);
 };
