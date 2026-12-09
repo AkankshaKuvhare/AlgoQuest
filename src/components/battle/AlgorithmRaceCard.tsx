@@ -3,6 +3,7 @@ import { useBattleStore } from '../../store/battleStore';
 import { BattleAlgorithmKey } from '../../types';
 import { buildCumulativeMetrics } from '../../utils/telemetry';
 import { isBattleComplete } from './battleHelpers';
+import { AnimatedNumber } from '../common/AnimatedNumber';
 import {
   Trophy,
   Crown,
@@ -102,21 +103,21 @@ export const AlgorithmRaceCard: React.FC<AlgorithmRaceCardProps> = ({
 
   if (isWinner) {
     statusBadge = (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold font-mono bg-amber-500/20 text-amber-300 border border-amber-500/40 animate-pulse">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold font-mono bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm shadow-amber-500/20">
         <Crown className="w-3.5 h-3.5 text-amber-400" />
         WINNER
       </span>
     );
   } else if (isCompleted) {
     statusBadge = (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-        <CheckCircle2 className="w-3 h-3" />
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">
+        <CheckCircle2 className="w-3 h-3 text-emerald-400" />
         Finished
       </span>
     );
   } else if (isBattleRunning) {
     statusBadge = (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono bg-sky-500/10 text-sky-400 border border-sky-500/30">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono bg-sky-500/15 text-sky-300 border border-sky-500/40">
         <Activity className="w-3 h-3 animate-spin" />
         Running
       </span>
@@ -130,13 +131,15 @@ export const AlgorithmRaceCard: React.FC<AlgorithmRaceCardProps> = ({
       role="button"
       tabIndex={0}
       aria-label={`Select ${displayName} for educational coaching`}
-      className={`p-6 rounded-2xl bg-slate-900/80 border transition-all duration-300 flex flex-col justify-between space-y-5 relative overflow-hidden cursor-pointer ${
-        isSelected
+      className={`p-6 rounded-2xl bg-slate-900/80 border transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 flex flex-col justify-between space-y-5 relative overflow-hidden cursor-pointer ${
+        isWinner
+          ? 'border-amber-500/80 shadow-xl shadow-amber-500/15 ring-2 ring-amber-500/40'
+          : isSelected
           ? 'border-indigo-500/80 shadow-xl shadow-indigo-500/10 ring-2 ring-indigo-500/50'
-          : isWinner
-          ? 'border-amber-500/80 shadow-xl shadow-amber-500/10 ring-2 ring-amber-500/40'
           : isCompleted
-          ? 'border-slate-700/80 hover:border-slate-600'
+          ? 'border-emerald-500/40 hover:border-emerald-500/60'
+          : isBattleRunning
+          ? 'border-sky-500/50 shadow-md shadow-sky-950/30'
           : 'border-slate-800 hover:border-slate-700'
       }`}
     >
@@ -175,14 +178,16 @@ export const AlgorithmRaceCard: React.FC<AlgorithmRaceCardProps> = ({
         <div className="flex items-center justify-between text-xs font-mono">
           <span className="text-slate-400">Step Progress</span>
           <span className="font-bold text-white">
-            {currentStepNum}{' '}
+            <AnimatedNumber value={currentStepNum} />{' '}
             <span className="text-slate-500 font-normal">/ {totalSteps}</span>{' '}
-            <span className="text-indigo-400 ml-1">({progressPercent}%)</span>
+            <span className="text-indigo-400 ml-1">
+              (<AnimatedNumber value={progressPercent} />%)
+            </span>
           </span>
         </div>
         <div className="w-full bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-800">
           <div
-            className={`h-full transition-all duration-200 rounded-full ${
+            className={`h-full transition-[width] duration-200 ease-out rounded-full ${
               isWinner
                 ? 'bg-gradient-to-r from-amber-500 to-amber-300'
                 : isCompleted
@@ -221,7 +226,7 @@ export const AlgorithmRaceCard: React.FC<AlgorithmRaceCardProps> = ({
             <span>Comparisons</span>
           </div>
           <div className="text-sm font-bold text-sky-400">
-            {liveComparisons}{' '}
+            <AnimatedNumber value={liveComparisons} />{' '}
             <span className="text-[10px] text-slate-500 font-normal">/ {result.comparisons}</span>
           </div>
         </div>
@@ -233,7 +238,7 @@ export const AlgorithmRaceCard: React.FC<AlgorithmRaceCardProps> = ({
             <span>Shifts</span>
           </div>
           <div className="text-sm font-bold text-amber-400">
-            {liveShifts}{' '}
+            <AnimatedNumber value={liveShifts} />{' '}
             <span className="text-[10px] text-slate-500 font-normal">/ {result.shifts}</span>
           </div>
         </div>
@@ -245,7 +250,7 @@ export const AlgorithmRaceCard: React.FC<AlgorithmRaceCardProps> = ({
             <span>Matches</span>
           </div>
           <div className="text-sm font-bold text-rose-400">
-            {liveMatchesCount}{' '}
+            <AnimatedNumber value={liveMatchesCount} />{' '}
             <span className="text-[10px] text-slate-500 font-normal">/ {result.matches.length}</span>
           </div>
         </div>
@@ -257,7 +262,8 @@ export const AlgorithmRaceCard: React.FC<AlgorithmRaceCardProps> = ({
             <span>Time</span>
           </div>
           <div className="text-sm font-bold text-emerald-400">
-            {result.execution_time.toFixed(4)} <span className="text-[10px] text-slate-500">ms</span>
+            <AnimatedNumber value={result.execution_time} decimals={4} />{' '}
+            <span className="text-[10px] text-slate-500">ms</span>
           </div>
         </div>
       </div>

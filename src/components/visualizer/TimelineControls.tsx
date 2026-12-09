@@ -19,6 +19,8 @@ export const TimelineControls: React.FC = () => {
   const totalSteps = steps.length;
   const isAtStart = currentStepIndex === 0;
   const isAtEnd = totalSteps === 0 || currentStepIndex >= totalSteps - 1;
+  const sliderMax = Math.max(0, totalSteps - 1);
+  const progressPercent = sliderMax > 0 ? Math.round((currentStepIndex / sliderMax) * 100) : 0;
 
   const handleSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     jumpToStep(Number(e.target.value));
@@ -40,12 +42,15 @@ export const TimelineControls: React.FC = () => {
           <input
             type="range"
             min={0}
-            max={Math.max(0, totalSteps - 1)}
+            max={sliderMax}
             value={totalSteps > 0 ? currentStepIndex : 0}
             disabled={totalSteps === 0}
             onChange={handleSliderChange}
             aria-label="Algorithm timeline step scrubber"
-            className="w-full h-2 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-800 focus:outline-none"
+            style={{
+              background: `linear-gradient(to right, #6366f1 ${progressPercent}%, #020617 ${progressPercent}%)`,
+            }}
+            className="ui-slider"
           />
         </div>
       </div>
@@ -59,7 +64,7 @@ export const TimelineControls: React.FC = () => {
             onClick={reset}
             disabled={totalSteps === 0 || isAtStart}
             title="Reset to step 0"
-            className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="ui-btn-icon p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
@@ -69,7 +74,7 @@ export const TimelineControls: React.FC = () => {
             onClick={previousStep}
             disabled={totalSteps === 0 || isAtStart}
             title="Previous step"
-            className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="ui-btn-icon p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white"
           >
             <SkipBack className="w-4 h-4" />
           </button>
@@ -80,7 +85,7 @@ export const TimelineControls: React.FC = () => {
               onClick={pause}
               disabled={totalSteps === 0}
               title="Pause playback"
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-medium text-sm shadow-lg shadow-amber-600/30 transition-all duration-200"
+              className="ui-btn-primary flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-medium text-sm shadow-lg shadow-amber-600/30"
             >
               <Pause className="w-4 h-4" />
               <span>Pause</span>
@@ -90,7 +95,7 @@ export const TimelineControls: React.FC = () => {
               onClick={play}
               disabled={totalSteps === 0}
               title="Play automatic animation"
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm shadow-lg shadow-indigo-600/30 transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="ui-btn-primary flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm shadow-lg shadow-indigo-600/30"
             >
               <Play className="w-4 h-4" />
               <span>{isAtEnd ? 'Replay' : 'Play'}</span>
@@ -102,7 +107,7 @@ export const TimelineControls: React.FC = () => {
             onClick={nextStep}
             disabled={totalSteps === 0 || isAtEnd}
             title="Next step"
-            className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="ui-btn-icon p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white"
           >
             <SkipForward className="w-4 h-4" />
           </button>

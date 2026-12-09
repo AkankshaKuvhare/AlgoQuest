@@ -34,7 +34,7 @@ export const Login: React.FC = () => {
   };
 
   return (
-    <div className="max-w-md mx-auto py-12">
+    <div className="max-w-md mx-auto py-12 animate-page-enter">
       <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-8 shadow-xl backdrop-blur-sm space-y-6">
         <div className="text-center space-y-2">
           <div className="inline-flex w-12 h-12 rounded-xl bg-indigo-600/10 border border-indigo-500/20 text-indigo-400 items-center justify-center">
@@ -97,7 +97,7 @@ export const Login: React.FC = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm shadow-md shadow-indigo-600/30 transition-colors flex items-center justify-center gap-2 mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="ui-btn-primary w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm shadow-md shadow-indigo-600/30 flex items-center justify-center gap-2 mt-2"
           >
             {loading ? (
               <>

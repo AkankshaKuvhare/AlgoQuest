@@ -145,7 +145,7 @@ export const TheoreticalComparison: React.FC<TheoreticalComparisonProps> = ({
         {entries.map((entry) => (
           <div
             key={entry.algorithm}
-            className="p-4 rounded-xl bg-slate-950/80 border border-slate-800/80 space-y-2.5"
+            className="p-4 rounded-xl bg-slate-950/80 border border-slate-800/80 space-y-2.5 ui-card-hover"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-bold text-white">{entry.algorithm}</span>

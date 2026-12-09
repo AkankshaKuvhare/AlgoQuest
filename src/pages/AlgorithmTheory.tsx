@@ -11,7 +11,7 @@ export const AlgorithmTheory: React.FC = () => {
     ALGORITHM_THEORY.find((entry) => entry.id === selectedId) ?? ALGORITHM_THEORY[0];
 
   return (
-    <div className="space-y-8 py-2">
+    <div className="space-y-8 py-2 animate-page-enter">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6">
         <div className="space-y-1">
@@ -45,7 +45,7 @@ export const AlgorithmTheory: React.FC = () => {
               role="tab"
               aria-selected={isActive}
               onClick={() => setSelectedId(entry.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
+              className={`ui-btn-icon flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium ${
                 isActive
                   ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
                   : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
@@ -95,7 +95,7 @@ export const AlgorithmTheory: React.FC = () => {
                   className={`cursor-pointer transition-colors ${
                     entry.id === activeEntry.id
                       ? 'bg-indigo-500/10'
-                      : 'hover:bg-slate-800/30'
+                      : 'even:bg-slate-950/40 hover:bg-slate-800/40'
                   }`}
                 >
                   <td className="py-2.5 pr-4 text-white font-semibold">{entry.name}</td>

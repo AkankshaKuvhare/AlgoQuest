@@ -21,6 +21,7 @@ export const BattleTimeline: React.FC = () => {
 
   const isAtStart = currentGlobalStep === 0;
   const isAtEnd = maxSteps === 0 || currentGlobalStep >= maxSteps;
+  const progressPercent = maxSteps > 0 ? Math.round((currentGlobalStep / maxSteps) * 100) : 0;
 
   const handleSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     jumpToBattleStep(Number(e.target.value));
@@ -46,7 +47,10 @@ export const BattleTimeline: React.FC = () => {
           disabled={maxSteps === 0}
           onChange={handleSliderChange}
           aria-label="Synchronized battle timeline scrubber"
-          className="w-full h-2 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-800 focus:outline-none"
+          style={{
+            background: `linear-gradient(to right, #6366f1 ${progressPercent}%, #020617 ${progressPercent}%)`,
+          }}
+          className="ui-slider"
         />
       </div>
 
@@ -59,7 +63,7 @@ export const BattleTimeline: React.FC = () => {
             onClick={resetBattle}
             disabled={maxSteps === 0 || isAtStart}
             title="Reset battle to beginning"
-            className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="ui-btn-icon p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
@@ -69,7 +73,7 @@ export const BattleTimeline: React.FC = () => {
             onClick={stepBackward}
             disabled={maxSteps === 0 || isAtStart}
             title="Step backward"
-            className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="ui-btn-icon p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white"
           >
             <SkipBack className="w-4 h-4" />
           </button>
@@ -79,7 +83,7 @@ export const BattleTimeline: React.FC = () => {
             <button
               onClick={pauseBattle}
               title="Pause battle"
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-medium text-sm shadow-lg shadow-amber-600/30 transition-all duration-200"
+              className="ui-btn-primary flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-medium text-sm shadow-lg shadow-amber-600/30"
             >
               <Pause className="w-4 h-4" />
               <span>Pause Race</span>
@@ -89,7 +93,7 @@ export const BattleTimeline: React.FC = () => {
               onClick={resumeBattle}
               disabled={maxSteps === 0}
               title="Resume battle"
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm shadow-lg shadow-indigo-600/30 transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="ui-btn-primary flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm shadow-lg shadow-indigo-600/30"
             >
               <Play className="w-4 h-4" />
               <span>{isAtEnd ? 'Replay Race' : 'Resume Race'}</span>
@@ -101,7 +105,7 @@ export const BattleTimeline: React.FC = () => {
             onClick={stepForward}
             disabled={maxSteps === 0 || isAtEnd}
             title="Step forward"
-            className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="ui-btn-icon p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white"
           >
             <SkipForward className="w-4 h-4" />
           </button>
@@ -119,7 +123,7 @@ export const BattleTimeline: React.FC = () => {
               <button
                 key={spd}
                 onClick={() => setBattleSpeed(spd)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-mono font-medium transition-colors ${
+                className={`ui-btn-icon px-2.5 py-1 rounded-lg text-xs font-mono font-medium ${
                   battleSpeed === spd
                     ? 'bg-indigo-600 text-white shadow-sm'
                     : 'text-slate-400 hover:text-white hover:bg-slate-800/60'

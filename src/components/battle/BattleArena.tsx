@@ -37,29 +37,52 @@ export const BattleArena: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="p-16 rounded-2xl bg-slate-900/60 border border-slate-800 text-center space-y-4">
-        <div className="w-12 h-12 rounded-xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center mx-auto animate-spin">
-          <Swords className="w-6 h-6" />
+      <div className="space-y-4 animate-fadeIn">
+        <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 text-center space-y-3">
+          <div className="w-10 h-10 rounded-xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center mx-auto">
+            <Swords className="w-5 h-5 animate-spin" />
+          </div>
+          <h3 className="text-base font-bold text-white">Launching 4 Algorithm Engines...</h3>
+          <p className="text-xs text-slate-400 max-w-md mx-auto">
+            Executing Naive, KMP, Rabin-Karp, and Boyer-Moore concurrently on the backend.
+          </p>
         </div>
-        <h3 className="text-lg font-bold text-white">Launching 4 Algorithm Engines...</h3>
-        <p className="text-sm text-slate-400 max-w-md mx-auto">
-          Executing Naive, KMP, Rabin-Karp, and Boyer-Moore concurrently on the backend.
-        </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {Array.from({ length: 4 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="h-64 rounded-2xl bg-slate-900/70 border border-slate-800 p-6 space-y-4 animate-pulse"
+            >
+              <div className="flex justify-between">
+                <div className="h-5 w-20 rounded bg-slate-800" />
+                <div className="h-5 w-16 rounded-full bg-slate-800" />
+              </div>
+              <div className="h-6 w-36 rounded bg-slate-800/80" />
+              <div className="h-2 w-full rounded-full bg-slate-800" />
+              <div className="h-12 w-full rounded-xl bg-slate-800/70" />
+              <div className="grid grid-cols-2 gap-2">
+                <div className="h-12 rounded-xl bg-slate-800/60" />
+                <div className="h-12 rounded-xl bg-slate-800/60" />
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
 
   if (!hasResults) {
     return (
-      <div className="p-16 rounded-2xl bg-slate-900/40 border border-dashed border-slate-800 text-center space-y-3">
-        <div className="w-12 h-12 rounded-xl bg-slate-800 text-slate-500 flex items-center justify-center mx-auto">
+      <div className="p-14 rounded-2xl bg-slate-900/40 border border-dashed border-slate-800 text-center space-y-3 animate-fadeIn">
+        <div className="w-12 h-12 rounded-xl bg-slate-800/80 border border-slate-700/60 text-indigo-400 flex items-center justify-center mx-auto">
           <Swords className="w-6 h-6" />
         </div>
-        <h3 className="text-base font-semibold text-slate-300">
-          Battle Arena Ready
+        <h3 className="text-base font-semibold text-slate-200">
+          No battle started
         </h3>
-        <p className="text-xs text-slate-500 max-w-md mx-auto">
-          Enter text and pattern above, then click &ldquo;START BATTLE&rdquo; to launch the four-way race.
+        <p className="text-xs text-slate-400 max-w-md mx-auto">
+          Configure target text and search pattern above, then click &ldquo;START BATTLE&rdquo; to
+          launch the synchronized four-way race.
         </p>
       </div>
     );

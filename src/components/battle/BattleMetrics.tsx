@@ -21,7 +21,7 @@ export const BattleMetrics: React.FC = () => {
   const raceComplete = isBattleComplete(algorithmResults, completedAlgorithms);
 
   return (
-    <div className="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-xl space-y-4">
+    <div className="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-xl space-y-4 animate-fadeIn">
       <div className="flex items-center justify-between border-b border-slate-800 pb-3">
         <h3 className="text-base font-bold text-white flex items-center gap-2">
           <BarChart3 className="w-5 h-5 text-indigo-400" />
@@ -56,7 +56,7 @@ export const BattleMetrics: React.FC = () => {
                 <tr
                   key={key}
                   className={`transition-colors ${
-                    isWinner ? 'bg-amber-500/10 font-bold' : 'hover:bg-slate-800/30'
+                    isWinner ? 'bg-amber-500/10 font-bold' : 'even:bg-slate-950/40 hover:bg-slate-800/40'
                   }`}
                 >
                   <td className="py-3 flex items-center gap-2 text-slate-200">

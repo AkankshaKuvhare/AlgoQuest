@@ -85,13 +85,13 @@ export const TextViewer: React.FC = () => {
             if (isCurrentTextIdx) {
               if (currentStep?.matched === true) {
                 // Green: Successful comparison
-                colorClasses = 'text-emerald-300 bg-emerald-950/80 border-emerald-500 shadow-lg shadow-emerald-500/20 ring-2 ring-emerald-500';
+                colorClasses = 'text-emerald-300 bg-emerald-950/80 border-emerald-500 shadow-lg shadow-emerald-500/20 ring-2 ring-emerald-500 scale-[1.04]';
               } else if (currentStep?.matched === false) {
                 // Red: Mismatch
-                colorClasses = 'text-rose-300 bg-rose-950/80 border-rose-500 shadow-lg shadow-rose-500/20 ring-2 ring-rose-500';
+                colorClasses = 'text-rose-300 bg-rose-950/80 border-rose-500 shadow-lg shadow-rose-500/20 ring-2 ring-rose-500 scale-[1.04]';
               } else {
                 // Blue: Current text index
-                colorClasses = 'text-sky-300 bg-sky-950/80 border-sky-500 shadow-lg shadow-sky-500/20 ring-2 ring-sky-500';
+                colorClasses = 'text-sky-300 bg-sky-950/80 border-sky-500 shadow-lg shadow-sky-500/20 ring-2 ring-sky-500 scale-[1.04]';
               }
             } else if (isInActiveWindow) {
               // Yellow: Current pattern window alignment
@@ -105,10 +105,10 @@ export const TextViewer: React.FC = () => {
             return (
               <div
                 key={idx}
-                className="flex flex-col items-center gap-1 group transition-all duration-150"
+                className="flex flex-col items-center gap-1 group transition-all duration-200 ease-out motion-reduce:transition-none"
               >
                 <div
-                  className={`w-9 h-11 flex items-center justify-center font-mono font-bold text-base rounded-lg border transition-all duration-150 ${colorClasses}`}
+                  className={`w-9 h-11 flex items-center justify-center font-mono font-bold text-base rounded-lg border transition-all duration-200 ease-out motion-reduce:transition-none ${colorClasses}`}
                 >
                   {char === ' ' ? '␣' : char}
                 </div>

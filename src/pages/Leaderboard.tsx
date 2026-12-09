@@ -3,7 +3,7 @@ import { Trophy, Clock, Swords } from 'lucide-react';
 
 export const Leaderboard: React.FC = () => {
   return (
-    <div className="max-w-4xl mx-auto space-y-8 py-4">
+    <div className="max-w-4xl mx-auto space-y-8 py-4 animate-page-enter">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6">
         <div>
           <h1 className="text-3xl font-bold text-white tracking-tight flex items-center gap-3">
@@ -20,7 +20,7 @@ export const Leaderboard: React.FC = () => {
         </span>
       </div>
 
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-12 text-center space-y-4">
+      <div className="ui-card-hover rounded-2xl border border-slate-800 bg-slate-900/60 p-12 text-center space-y-4">
         <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mx-auto">
           <Clock className="w-8 h-8" />
         </div>

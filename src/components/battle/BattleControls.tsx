@@ -75,7 +75,7 @@ export const BattleControls: React.FC = () => {
               key={p.name}
               type="button"
               onClick={() => handleSelectPreset(p.text, p.pattern)}
-              className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-mono transition-colors"
+              className="ui-btn-icon px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-mono"
             >
               {p.name}
             </button>
@@ -135,7 +135,7 @@ export const BattleControls: React.FC = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="ui-btn-primary inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-bold text-sm shadow-lg shadow-indigo-600/30"
           >
             {isLoading ? (
               <>

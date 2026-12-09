@@ -35,7 +35,7 @@ const ALGORITHMS = [
 
 export const Home: React.FC = () => {
   return (
-    <div className="space-y-16 py-6">
+    <div className="space-y-16 py-6 animate-page-enter">
       {/* Hero Section */}
       <section className="text-center space-y-6 max-w-3xl mx-auto">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs font-medium tracking-wide">
@@ -58,7 +58,7 @@ export const Home: React.FC = () => {
         <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
           <Link
             to="/dashboard"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium shadow-lg shadow-indigo-600/30 transition-all duration-200"
+            className="ui-btn-primary inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium shadow-lg shadow-indigo-600/30"
           >
             <span>Enter the Arena</span>
             <ArrowRight className="w-4 h-4" />
@@ -93,7 +93,7 @@ export const Home: React.FC = () => {
           {ALGORITHMS.map((algo) => (
             <div
               key={algo.name}
-              className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-slate-700 hover:bg-slate-900 transition-all duration-200 flex flex-col justify-between"
+              className="ui-card-hover p-6 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-slate-700 hover:bg-slate-900 flex flex-col justify-between"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
@@ -123,7 +123,7 @@ export const Home: React.FC = () => {
 
       {/* Key Arena Features */}
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4">
-        <div className="p-6 rounded-2xl bg-slate-900/40 border border-slate-800/80 space-y-3">
+        <div className="ui-card-hover p-6 rounded-2xl bg-slate-900/40 border border-slate-800/80 space-y-3">
           <div className="w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center border border-cyan-500/20">
             <Zap className="w-5 h-5" />
           </div>
@@ -133,7 +133,7 @@ export const Home: React.FC = () => {
           </p>
         </div>
 
-        <div className="p-6 rounded-2xl bg-slate-900/40 border border-slate-800/80 space-y-3">
+        <div className="ui-card-hover p-6 rounded-2xl bg-slate-900/40 border border-slate-800/80 space-y-3">
           <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center border border-indigo-500/20">
             <BarChart3 className="w-5 h-5" />
           </div>
@@ -143,7 +143,7 @@ export const Home: React.FC = () => {
           </p>
         </div>
 
-        <div className="p-6 rounded-2xl bg-slate-900/40 border border-slate-800/80 space-y-3">
+        <div className="ui-card-hover p-6 rounded-2xl bg-slate-900/40 border border-slate-800/80 space-y-3">
           <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center border border-amber-500/20">
             <Trophy className="w-5 h-5" />
           </div>

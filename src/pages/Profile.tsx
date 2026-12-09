@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { User, Award, Trophy, Zap, Calendar, Mail, ArrowRight, Shield } from 'lucide-react';
 import { useAuth } from '../store/authStore';
+import { AnimatedNumber } from '../components/common/AnimatedNumber';
 
 export const Profile: React.FC = () => {
   const { currentUser, isAuthenticated, isLoading } = useAuth();
@@ -27,7 +28,7 @@ export const Profile: React.FC = () => {
     : 'Recently';
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 py-4">
+    <div className="max-w-4xl mx-auto space-y-8 py-4 animate-page-enter">
       {/* Header Profile Card */}
       <div className="p-8 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-slate-800 shadow-xl relative overflow-hidden">
         <div className="absolute right-0 top-0 translate-x-12 -translate-y-8 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
@@ -59,7 +60,7 @@ export const Profile: React.FC = () => {
 
           <Link
             to="/dashboard"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition-colors shadow-md shadow-indigo-600/20"
+            className="ui-btn-primary inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium shadow-md shadow-indigo-600/20"
           >
             <span>Enter Arena</span>
             <ArrowRight className="w-4 h-4" />
@@ -70,7 +71,7 @@ export const Profile: React.FC = () => {
       {/* Core Stats Overview */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
         {/* Username Card */}
-        <div className="p-6 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2">
+        <div className="ui-card-hover p-6 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-medium uppercase tracking-wider">Challenger Username</span>
             <User className="w-4 h-4 text-indigo-400" />
@@ -80,7 +81,7 @@ export const Profile: React.FC = () => {
         </div>
 
         {/* Level Card */}
-        <div className="p-6 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2">
+        <div className="ui-card-hover p-6 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-medium uppercase tracking-wider">Challenger Level</span>
             <Award className="w-4 h-4 text-cyan-400" />
@@ -90,13 +91,13 @@ export const Profile: React.FC = () => {
         </div>
 
         {/* Total Score Card */}
-        <div className="p-6 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2">
+        <div className="ui-card-hover p-6 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-medium uppercase tracking-wider">Total Score</span>
             <Trophy className="w-4 h-4 text-amber-400" />
           </div>
           <div className="text-3xl font-extrabold text-amber-400">
-            {currentUser.total_score} <span className="text-lg font-medium text-slate-400">pts</span>
+            <AnimatedNumber value={currentUser.total_score} /> <span className="text-lg font-medium text-slate-400">pts</span>
           </div>
           <p className="text-xs text-slate-500">Cumulative Arena Score</p>
         </div>
@@ -113,7 +114,7 @@ export const Profile: React.FC = () => {
         </div>
 
         <div className="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
-          <div className="bg-gradient-to-r from-indigo-500 to-cyan-400 h-full w-1/4 rounded-full"></div>
+          <div className="bg-gradient-to-r from-indigo-500 to-cyan-400 h-full w-1/4 rounded-full transition-[width] duration-300 ease-out"></div>
         </div>
 
         <p className="text-xs text-slate-400">

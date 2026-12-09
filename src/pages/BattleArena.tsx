@@ -7,7 +7,7 @@ import { Swords, Flame } from 'lucide-react';
 export const BattleArenaPage: React.FC = () => {
   return (
     <BattleProvider>
-      <div className="space-y-8 py-2">
+      <div className="space-y-8 py-2 animate-page-enter">
         {/* Top Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6">
           <div className="space-y-1">

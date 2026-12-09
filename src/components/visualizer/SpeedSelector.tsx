@@ -19,7 +19,7 @@ export const SpeedSelector: React.FC = () => {
           <button
             key={speed}
             onClick={() => setSpeed(speed)}
-            className={`px-2 py-1 rounded-lg text-xs font-mono font-medium transition-colors ${
+            className={`ui-btn-icon px-2 py-1 rounded-lg text-xs font-mono font-medium ${
               playbackSpeed === speed
                 ? 'bg-indigo-600 text-white shadow-sm'
                 : 'text-slate-400 hover:text-white hover:bg-slate-800/60'

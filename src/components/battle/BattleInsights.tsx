@@ -58,7 +58,7 @@ export const BattleInsights: React.FC = () => {
   return (
     <section
       aria-label="Battle Insights"
-      className="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-xl space-y-6"
+      className="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-xl space-y-6 animate-fadeIn"
     >
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
@@ -162,7 +162,9 @@ export const BattleInsights: React.FC = () => {
               {comparisonRows.map((row) => (
                 <tr
                   key={row.key}
-                  className={row.isWinner ? 'bg-amber-500/10 font-bold' : 'hover:bg-slate-800/30'}
+                  className={`transition-colors ${
+                    row.isWinner ? 'bg-amber-500/10 font-bold' : 'even:bg-slate-950/40 hover:bg-slate-800/40'
+                  }`}
                 >
                   <td className="py-2.5 pr-4 text-slate-200 flex items-center gap-2">
                     {row.isWinner && <Trophy className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
@@ -200,7 +202,7 @@ export const BattleInsights: React.FC = () => {
           {theoreticalRows.map((row) => (
             <div
               key={row.key}
-              className={`p-3.5 rounded-xl bg-slate-950/80 border space-y-2 text-xs ${
+              className={`p-3.5 rounded-xl bg-slate-950/80 border space-y-2 text-xs ui-card-hover ${
                 row.isWinner ? 'border-amber-500/40' : 'border-slate-800'
               }`}
             >
@@ -239,7 +241,7 @@ export const BattleInsights: React.FC = () => {
           {recommendations.map((rec) => (
             <div
               key={rec.key}
-              className={`p-3.5 rounded-xl bg-slate-950/80 border space-y-2 text-xs ${
+              className={`p-3.5 rounded-xl bg-slate-950/80 border space-y-2 text-xs ui-card-hover ${
                 rec.isWinner ? 'border-emerald-500/40' : 'border-slate-800'
               }`}
             >

@@ -185,7 +185,7 @@ const PlaygroundControls: React.FC = () => {
             <button
               type="submit"
               disabled={isLoading}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm shadow-lg shadow-indigo-600/30 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="ui-btn-primary inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm shadow-lg shadow-indigo-600/30"
             >
               {isLoading ? (
                 <>
@@ -214,7 +214,7 @@ export const Dashboard: React.FC = () => {
 
   return (
     <VisualizationProvider>
-      <div className="space-y-8 py-2">
+      <div className="space-y-8 py-2 animate-page-enter">
         {/* Top Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6">
           <div>
@@ -254,7 +254,8 @@ export const Dashboard: React.FC = () => {
             <button
               onClick={() => refetch()}
               title="Refresh status"
-              className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition-colors ml-1"
+              aria-label="Refresh backend status"
+              className="ui-btn-icon p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 ml-1"
             >
               <RefreshCw className="w-3.5 h-3.5" />
             </button>

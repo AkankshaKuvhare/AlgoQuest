@@ -101,7 +101,7 @@ export const BenchmarkChart: React.FC<BenchmarkChartProps> = ({
   const isTime = metricKey === 'execution_time';
 
   return (
-    <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-md space-y-3">
+    <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-md space-y-3 ui-card-hover">
       <div className="flex items-start justify-between gap-2">
         <div>
           <h3 className="text-sm font-bold text-white">{title}</h3>

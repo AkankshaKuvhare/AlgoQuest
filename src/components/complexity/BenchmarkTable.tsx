@@ -39,7 +39,7 @@ export const BenchmarkTable: React.FC<BenchmarkTableProps> = ({ rows }) => {
             {rows.map((row, idx) => (
               <tr
                 key={`${row.text_size}-${row.algorithm}-${idx}`}
-                className="hover:bg-slate-800/30 transition-colors"
+                className="even:bg-slate-950/40 hover:bg-slate-800/40 transition-colors"
               >
                 <td className="py-2.5 pr-4 text-slate-200 font-bold">
                   {row.text_size.toLocaleString()}

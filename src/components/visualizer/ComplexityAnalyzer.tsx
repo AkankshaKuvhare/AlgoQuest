@@ -2,6 +2,7 @@ import React from 'react';
 import { useVisualizationStore } from '../../store/visualizationStore';
 import { AlgorithmExecutionResult } from '../../types';
 import { getComplexityMetadata, generateComplexityAnalysis } from '../../data/complexityData';
+import { AnimatedNumber } from '../common/AnimatedNumber';
 import { Compass, Cpu, BookOpen, BarChart3 } from 'lucide-react';
 
 export interface ComplexityAnalyzerProps {
@@ -41,7 +42,7 @@ export const ComplexityAnalyzer: React.FC<ComplexityAnalyzerProps> = ({
   return (
     <section
       aria-label="Complexity Analyzer"
-      className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-md space-y-4"
+      className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-md space-y-4 animate-fadeIn"
     >
       {/* Header & Strategy */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
@@ -66,7 +67,7 @@ export const ComplexityAnalyzer: React.FC<ComplexityAnalyzerProps> = ({
       {/* Theoretical vs Input Size vs Observed */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {/* Theoretical Complexity */}
-        <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800/80 space-y-2.5">
+        <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800/80 space-y-2.5 ui-card-hover">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-300 uppercase tracking-wider">
             <BookOpen className="w-3.5 h-3.5 text-indigo-400" />
             <span>Time &amp; Space Complexity</span>
@@ -92,7 +93,7 @@ export const ComplexityAnalyzer: React.FC<ComplexityAnalyzerProps> = ({
         </div>
 
         {/* Input Size */}
-        <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800/80 space-y-2.5">
+        <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800/80 space-y-2.5 ui-card-hover">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-300 uppercase tracking-wider">
             <Cpu className="w-3.5 h-3.5 text-cyan-400" />
             <span>Input Size</span>
@@ -113,7 +114,7 @@ export const ComplexityAnalyzer: React.FC<ComplexityAnalyzerProps> = ({
         </div>
 
         {/* Observed Statistics */}
-        <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800/80 space-y-2.5">
+        <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800/80 space-y-2.5 ui-card-hover">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-300 uppercase tracking-wider">
             <BarChart3 className="w-3.5 h-3.5 text-emerald-400" />
             <span>Observed Execution</span>
@@ -121,20 +122,26 @@ export const ComplexityAnalyzer: React.FC<ComplexityAnalyzerProps> = ({
           <div className="grid grid-cols-2 gap-2 text-xs font-mono">
             <div className="flex flex-col p-2 rounded-lg bg-slate-900/80 border border-slate-800/60">
               <span className="text-[11px] text-slate-500">Comparisons</span>
-              <span className="text-sky-400 font-bold">{executionResult.comparisons}</span>
+              <span className="text-sky-400 font-bold">
+                <AnimatedNumber value={executionResult.comparisons} formatLocale />
+              </span>
             </div>
             <div className="flex flex-col p-2 rounded-lg bg-slate-900/80 border border-slate-800/60">
               <span className="text-[11px] text-slate-500">Window Shifts</span>
-              <span className="text-amber-400 font-bold">{executionResult.shifts}</span>
+              <span className="text-amber-400 font-bold">
+                <AnimatedNumber value={executionResult.shifts} formatLocale />
+              </span>
             </div>
             <div className="flex flex-col p-2 rounded-lg bg-slate-900/80 border border-slate-800/60">
               <span className="text-[11px] text-slate-500">Matches Found</span>
-              <span className="text-rose-400 font-bold">{matchesCount}</span>
+              <span className="text-rose-400 font-bold">
+                <AnimatedNumber value={matchesCount} formatLocale />
+              </span>
             </div>
             <div className="flex flex-col p-2 rounded-lg bg-slate-900/80 border border-slate-800/60">
               <span className="text-[11px] text-slate-500">Execution Time</span>
               <span className="text-emerald-400 font-bold">
-                {executionResult.execution_time.toFixed(4)} ms
+                <AnimatedNumber value={executionResult.execution_time} decimals={4} /> ms
               </span>
             </div>
           </div>

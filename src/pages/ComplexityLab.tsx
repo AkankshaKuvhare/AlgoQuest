@@ -96,8 +96,7 @@ export const ComplexityLab: React.FC = () => {
     setVisibleAlgorithms((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const handleRunBenchmark = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const runBenchmarkSuite = async () => {
     setError(null);
 
     if (selectedSizes.length === 0) {
@@ -161,6 +160,11 @@ export const ComplexityLab: React.FC = () => {
     }
   };
 
+  const handleRunBenchmark = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await runBenchmarkSuite();
+  };
+
   const handleExportCsv = () => {
     if (rows.length === 0) return;
     const csv = benchmarkService.toCsv(rows);
@@ -185,7 +189,7 @@ export const ComplexityLab: React.FC = () => {
     progress.total > 0 ? Math.round((progress.completed / progress.total) * 100) : 0;
 
   return (
-    <div className="space-y-8 py-2">
+    <div className="space-y-8 py-2 animate-page-enter">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6">
         <div className="space-y-1">
@@ -238,9 +242,19 @@ export const ComplexityLab: React.FC = () => {
         </div>
 
         {error && (
-          <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs flex items-center gap-2.5">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{error}</span>
+          <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs flex flex-wrap items-center justify-between gap-3 animate-fadeIn">
+            <div className="flex items-center gap-2.5">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => void runBenchmarkSuite()}
+              disabled={isRunning}
+              className="ui-btn-icon px-3 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/30 font-mono text-[11px]"
+            >
+              Retry
+            </button>
           </div>
         )}
 
@@ -354,7 +368,7 @@ export const ComplexityLab: React.FC = () => {
                   </div>
                   <div className="w-full h-2 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
                     <div
-                      className="h-full bg-indigo-500 transition-all duration-200"
+                      className="h-full bg-indigo-500 transition-[width] duration-200 ease-out rounded-full"
                       style={{ width: `${progressPercent}%` }}
                     />
                   </div>
@@ -365,7 +379,7 @@ export const ComplexityLab: React.FC = () => {
             <button
               type="submit"
               disabled={isRunning}
-              className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm shadow-lg shadow-indigo-600/30 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+              className="ui-btn-primary inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm shadow-lg shadow-indigo-600/30 shrink-0"
             >
               {isRunning ? (
                 <>
@@ -383,14 +397,30 @@ export const ComplexityLab: React.FC = () => {
         </form>
       </div>
 
+      {/* Loading Skeleton (before first size returns) */}
+      {isRunning && rows.length === 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 animate-fadeIn">
+          {Array.from({ length: 3 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="h-64 rounded-2xl bg-slate-900/70 border border-slate-800 p-5 space-y-3 animate-pulse"
+            >
+              <div className="h-4 w-40 rounded bg-slate-800" />
+              <div className="h-3 w-56 rounded bg-slate-800/70" />
+              <div className="h-44 rounded-xl bg-slate-800/50" />
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Empty State */}
       {rows.length === 0 && !isRunning && (
-        <div className="p-12 rounded-2xl bg-slate-900/40 border border-dashed border-slate-800 text-center space-y-3">
-          <div className="w-12 h-12 rounded-xl bg-slate-800 text-slate-500 flex items-center justify-center mx-auto">
+        <div className="p-12 rounded-2xl bg-slate-900/40 border border-dashed border-slate-800 text-center space-y-3 animate-fadeIn">
+          <div className="w-12 h-12 rounded-xl bg-slate-800/80 border border-slate-700/60 text-indigo-400 flex items-center justify-center mx-auto">
             <BarChart3 className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-semibold text-slate-300">Complexity Lab Ready</h3>
-          <p className="text-xs text-slate-500 max-w-md mx-auto">
+          <h3 className="text-base font-semibold text-slate-200">No benchmark history</h3>
+          <p className="text-xs text-slate-400 max-w-md mx-auto">
             Configure algorithms, dataset distribution, and input sizes above, then click &ldquo;Run
             Complexity Benchmark&rdquo; to collect empirical metrics and charts.
           </p>

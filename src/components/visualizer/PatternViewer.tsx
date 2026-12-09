@@ -41,21 +41,21 @@ export const PatternViewer: React.FC = () => {
 
             if (isCurrentPatternIdx) {
               if (currentStep?.matched === true) {
-                colorClasses = 'text-emerald-300 bg-emerald-950/80 border-emerald-500 ring-2 ring-emerald-500 shadow-lg shadow-emerald-500/20';
+                colorClasses = 'text-emerald-300 bg-emerald-950/80 border-emerald-500 ring-2 ring-emerald-500 shadow-lg shadow-emerald-500/20 scale-[1.04]';
               } else if (currentStep?.matched === false) {
-                colorClasses = 'text-rose-300 bg-rose-950/80 border-rose-500 ring-2 ring-rose-500 shadow-lg shadow-rose-500/20';
+                colorClasses = 'text-rose-300 bg-rose-950/80 border-rose-500 ring-2 ring-rose-500 shadow-lg shadow-rose-500/20 scale-[1.04]';
               } else {
-                colorClasses = 'text-amber-300 bg-amber-950/80 border-amber-500 ring-2 ring-amber-500 shadow-lg shadow-amber-500/20';
+                colorClasses = 'text-amber-300 bg-amber-950/80 border-amber-500 ring-2 ring-amber-500 shadow-lg shadow-amber-500/20 scale-[1.04]';
               }
             }
 
             return (
               <div
                 key={idx}
-                className="flex flex-col items-center gap-1 group transition-all duration-150"
+                className="flex flex-col items-center gap-1 group transition-all duration-200 ease-out motion-reduce:transition-none"
               >
                 <div
-                  className={`w-9 h-11 flex items-center justify-center font-mono font-bold text-base rounded-lg border transition-all duration-150 ${colorClasses}`}
+                  className={`w-9 h-11 flex items-center justify-center font-mono font-bold text-base rounded-lg border transition-all duration-200 ease-out motion-reduce:transition-none ${colorClasses}`}
                 >
                   {char === ' ' ? '␣' : char}
                 </div>
